@@ -1,0 +1,117 @@
+import { useSentinel } from '@/lib/store';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
+import { Settings as SettingsIcon, User, Globe } from 'lucide-react';
+
+export default function SettingsPage() {
+  const { settings, updateSettings } = useSentinel();
+
+  return (
+    <div className="animate-in fade-in duration-500 pb-10">
+      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-xl pb-4 pt-6 px-6 border-b border-white/5">
+        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+      </div>
+
+      <div className="p-6 space-y-8">
+        {/* Organization */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-2 text-primary mb-2">
+            <User className="w-4 h-4" />
+            <h3 className="text-xs font-bold uppercase tracking-wider">Profile</h3>
+          </div>
+          <div className="space-y-3">
+            <div className="space-y-2">
+              <Label>Organization Name</Label>
+              <Input 
+                value={settings.organizationName}
+                onChange={(e) => updateSettings({ organizationName: e.target.value })}
+                className="bg-card border-white/10"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Default Jurisdiction</Label>
+              <Select 
+                value={settings.defaultJurisdiction} 
+                onValueChange={(val) => updateSettings({ defaultJurisdiction: val })}
+              >
+                <SelectTrigger className="bg-card border-white/10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="United States">United States</SelectItem>
+                  <SelectItem value="Canada">Canada</SelectItem>
+                  <SelectItem value="European Union">European Union</SelectItem>
+                  <SelectItem value="Global">Global (UN Standards)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </section>
+
+        {/* Weights */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-2 text-primary mb-2">
+            <SettingsIcon className="w-4 h-4" />
+            <h3 className="text-xs font-bold uppercase tracking-wider">Engine Weights</h3>
+          </div>
+          <div className="p-4 bg-card/50 rounded-xl border border-white/5 space-y-6">
+            {["Rights & Freedoms", "Transparency", "Fiscal Resp.", "Power Conc."].map((label, i) => (
+              <div key={label} className="space-y-2">
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>{label}</span>
+                  <span className="font-mono text-primary">{(0.7 + (i * 0.05)).toFixed(2)}</span>
+                </div>
+                <Slider defaultValue={[70 + (i * 5)]} max={100} step={1} className="py-1" />
+              </div>
+            ))}
+            <p className="text-[10px] text-muted-foreground/50 italic pt-2">
+              * Weights adjust the sensitivity of the analysis engine.
+            </p>
+          </div>
+        </section>
+
+        {/* Preferences */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-2 text-primary mb-2">
+            <Globe className="w-4 h-4" />
+            <h3 className="text-xs font-bold uppercase tracking-wider">Preferences</h3>
+          </div>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="detailed-breakdown" className="flex flex-col gap-1">
+                <span>Detailed Breakdown</span>
+                <span className="font-normal text-xs text-muted-foreground">Show granular principle scores</span>
+              </Label>
+              <Switch 
+                id="detailed-breakdown"
+                checked={settings.showDetailedBreakdown}
+                onCheckedChange={(c) => updateSettings({ showDetailedBreakdown: c })}
+              />
+            </div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="simplified-verdict" className="flex flex-col gap-1">
+                <span>Simplified Verdicts</span>
+                <span className="font-normal text-xs text-muted-foreground">Use only Pass/Fail labels</span>
+              </Label>
+              <Switch 
+                id="simplified-verdict"
+                checked={settings.showSimplifiedVerdicts}
+                onCheckedChange={(c) => updateSettings({ showSimplifiedVerdicts: c })}
+              />
+            </div>
+          </div>
+        </section>
+
+        <div className="pt-4">
+          <div className="text-center space-y-1">
+            <p className="text-xs font-bold text-muted-foreground">SENTINEL v0.1.0-alpha</p>
+            <p className="text-[10px] text-muted-foreground/50">Powered by Represent Labs</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

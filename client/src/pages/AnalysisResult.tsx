@@ -1,0 +1,133 @@
+import { useSentinel } from '@/lib/store';
+import { useLocation } from 'wouter';
+import { ArrowLeft, Save, Share2, AlertTriangle, CheckCircle, Info } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
+import { useEffect } from 'react';
+import { AnalysisResult } from '@/lib/types';
+
+export default function AnalysisResultPage() {
+  const { currentAnalysis, saveCase } = useSentinel();
+  const [location, setLocation] = useLocation();
+
+  // If accessed directly without analysis, go back
+  useEffect(() => {
+    if (!currentAnalysis) {
+      setLocation('/');
+    }
+  }, [currentAnalysis, setLocation]);
+
+  if (!currentAnalysis) return null;
+
+  const handleSave = () => {
+    saveCase({
+      id: `CASE-${Date.now().toString().slice(-4)}`,
+      title: "New Analysis", // In a real app we'd pass this from the previous screen
+      issueType: "Law", // Same here
+      tags: [],
+      overallVerdict: currentAnalysis.overallVerdict,
+      createdAt: new Date().toISOString(),
+      analysis: currentAnalysis,
+      text: "Original text would be here..."
+    });
+    setLocation('/cases');
+  };
+
+  return (
+    <div className="animate-in slide-in-from-bottom-8 duration-500 pb-8">
+      {/* Header */}
+      <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-white/5 px-6 py-4 flex items-center justify-between">
+        <Button variant="ghost" size="icon" onClick={() => setLocation('/')} className="-ml-2 text-muted-foreground hover:text-foreground">
+          <ArrowLeft />
+        </Button>
+        <span className="font-semibold text-sm tracking-wide">Analysis Result</span>
+        <div className="w-9" /> {/* Spacer for balance */}
+      </div>
+
+      <div className="px-6 py-6 space-y-8">
+        {/* Summary Card */}
+        <div className="bg-card rounded-2xl p-6 border border-white/5 shadow-2xl shadow-black/50">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-bold text-card-foreground">Verdict</h2>
+            <div className={cn(
+              "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border",
+              currentAnalysis.overallVerdict === 'Aligned' ? "bg-green-500/10 text-green-500 border-green-500/20" :
+              currentAnalysis.overallVerdict === 'At Risk' ? "bg-amber-500/10 text-amber-500 border-amber-500/20" :
+              "bg-red-500/10 text-red-500 border-red-500/20"
+            )}>
+              {currentAnalysis.overallVerdict}
+            </div>
+          </div>
+          <p className="text-muted-foreground leading-relaxed">
+            {currentAnalysis.summary}
+          </p>
+        </div>
+
+        {/* Category Scores */}
+        <div className="space-y-4">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Category Assessment</h3>
+          <div className="space-y-4">
+            {currentAnalysis.categoryScores.map((cat) => (
+              <div key={cat.category} className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-foreground font-medium">{cat.category}</span>
+                  <span className="font-mono text-primary">{cat.score}/100</span>
+                </div>
+                <Progress value={cat.score} className="h-2 bg-muted" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Flagged Principles */}
+        <div className="space-y-4">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Key Findings</h3>
+          <div className="space-y-3">
+            {currentAnalysis.flaggedPrinciples.map((flag) => (
+              <div key={flag.principleId} className="bg-card/50 rounded-xl p-4 border border-white/5">
+                <div className="flex items-start gap-3">
+                  <div className="mt-1">
+                    {flag.status === 'Violated' ? <AlertTriangle className="text-red-500 w-5 h-5" /> :
+                     flag.status === 'Partially Violated' ? <Info className="text-amber-500 w-5 h-5" /> :
+                     <CheckCircle className="text-green-500 w-5 h-5" />}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xs font-mono text-muted-foreground">{flag.principleId}</span>
+                      <span className={cn(
+                        "text-xs font-bold uppercase",
+                        flag.status === 'Violated' ? "text-red-500" :
+                        flag.status === 'Partially Violated' ? "text-amber-500" : "text-green-500"
+                      )}>{flag.status}</span>
+                    </div>
+                    <h4 className="font-semibold text-foreground text-sm mb-1">{flag.name}</h4>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{flag.explanation}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Reasoning */}
+        <div className="space-y-3">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Reasoning Engine</h3>
+          <p className="text-sm text-muted-foreground leading-relaxed border-l-2 border-primary/30 pl-4 py-1">
+            {currentAnalysis.reasoning}
+          </p>
+        </div>
+
+        {/* Actions */}
+        <div className="flex flex-col gap-3 pt-4">
+          <Button onClick={handleSave} size="lg" className="w-full bg-primary text-primary-foreground font-bold hover:bg-primary/90">
+            <Save className="w-4 h-4 mr-2" /> Save to Cases
+          </Button>
+          <Button onClick={() => setLocation('/')} variant="outline" size="lg" className="w-full border-white/10 hover:bg-white/5">
+            Back to New Analysis
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

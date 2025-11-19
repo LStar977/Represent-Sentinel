@@ -1,0 +1,115 @@
+import React, { useState } from 'react';
+import { useSentinel } from '@/lib/store';
+import { useLocation } from 'wouter';
+import { Shield, ChevronRight, Loader2 } from 'lucide-react';
+import { IssueType } from '@/lib/types';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
+
+const ISSUE_TYPES: IssueType[] = ['Law', 'Policy', 'Regulation', 'Executive Order', 'Budget Decision', 'Other'];
+
+export default function Analyze() {
+  const { runAnalysis, isLoading } = useSentinel();
+  const [, setLocation] = useLocation();
+  
+  const [title, setTitle] = useState('');
+  const [text, setText] = useState('');
+  const [issueType, setIssueType] = useState<IssueType>('Law');
+  const [tags, setTags] = useState('');
+
+  const handleAnalyze = async () => {
+    if (!title.trim() || !text.trim()) return;
+    
+    await runAnalysis(
+      title, 
+      text, 
+      issueType, 
+      tags.split(',').map(t => t.trim()).filter(Boolean)
+    );
+    
+    setLocation('/result');
+  };
+
+  return (
+    <div className="px-6 py-6 space-y-8 animate-in fade-in duration-500">
+      <header className="space-y-2">
+        <div className="flex items-center gap-2 mb-4">
+          <Shield className="text-primary w-8 h-8" />
+          <h1 className="text-2xl font-bold tracking-tight">Sentinel</h1>
+        </div>
+        <h2 className="text-3xl font-semibold text-foreground">New Analysis</h2>
+        <p className="text-muted-foreground">Evaluate governance text against core principles.</p>
+      </header>
+
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Issue Type</Label>
+          <Select value={issueType} onValueChange={(v) => setIssueType(v as IssueType)}>
+            <SelectTrigger className="bg-card border-white/10 h-12 text-base">
+              <SelectValue placeholder="Select type" />
+            </SelectTrigger>
+            <SelectContent className="bg-card border-white/10 text-foreground">
+              {ISSUE_TYPES.map(t => (
+                <SelectItem key={t} value={t}>{t}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Title</Label>
+          <Input 
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Public Safety Act 2024"
+            className="bg-card border-white/10 h-12 text-base placeholder:text-muted-foreground/50"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Text to Analyze</Label>
+          <Textarea 
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Paste law or policy text here..."
+            className="bg-card border-white/10 min-h-[200px] text-base leading-relaxed resize-none placeholder:text-muted-foreground/50 p-4"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Tags</Label>
+          <Input 
+            value={tags}
+            onChange={(e) => setTags(e.target.value)}
+            placeholder="Healthcare, Taxation..."
+            className="bg-card border-white/10 h-12 text-base placeholder:text-muted-foreground/50"
+          />
+        </div>
+
+        <Button 
+          onClick={handleAnalyze}
+          disabled={isLoading || !title || !text}
+          className={cn(
+            "w-full h-14 text-base font-bold tracking-wide shadow-lg shadow-primary/20 transition-all",
+            isLoading ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-[1.02]"
+          )}
+        >
+          {isLoading ? (
+            <span className="flex items-center gap-2">
+              <Loader2 className="animate-spin" /> Analyzing...
+            </span>
+          ) : (
+            "Analyze with Sentinel"
+          )}
+        </Button>
+      </div>
+      
+      {/* Decorative filler for scroll feel */}
+      <div className="h-10" />
+    </div>
+  );
+}

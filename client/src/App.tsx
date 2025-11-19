@@ -1,28 +1,43 @@
 import { Switch, Route } from "wouter";
-import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { SentinelProvider } from "./lib/store";
+import { Layout } from "./components/Layout";
+
+import Analyze from "@/pages/Analyze";
+import AnalysisResultPage from "@/pages/AnalysisResult";
+import Principles from "@/pages/Principles";
+import PrincipleDetail from "@/pages/PrincipleDetail";
+import Cases from "@/pages/Cases";
+import CaseDetail from "@/pages/CaseDetail";
+import Settings from "@/pages/Settings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
-    <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
-      <Route component={NotFound} />
-    </Switch>
+    <Layout>
+      <Switch>
+        <Route path="/" component={Analyze} />
+        <Route path="/result" component={AnalysisResultPage} />
+        <Route path="/principles" component={Principles} />
+        <Route path="/principles/:id" component={PrincipleDetail} />
+        <Route path="/cases" component={Cases} />
+        <Route path="/cases/:id" component={CaseDetail} />
+        <Route path="/settings" component={Settings} />
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
   );
 }
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
+      <SentinelProvider>
         <Router />
-      </TooltipProvider>
+        <Toaster />
+      </SentinelProvider>
     </QueryClientProvider>
   );
 }
