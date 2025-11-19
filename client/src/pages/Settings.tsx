@@ -5,9 +5,13 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Settings as SettingsIcon, User, Globe } from 'lucide-react';
+import { MOCK_CATEGORIES } from '@/lib/data';
 
 export default function SettingsPage() {
   const { settings, updateSettings } = useSentinel();
+
+  // Display a subset of categories for the mock settings to avoid clutter
+  const categoriesToDisplay = MOCK_CATEGORIES.slice(0, 5);
 
   return (
     <div className="animate-in fade-in duration-500 pb-10">
@@ -58,13 +62,13 @@ export default function SettingsPage() {
             <h3 className="text-xs font-bold uppercase tracking-wider">Engine Weights</h3>
           </div>
           <div className="p-4 bg-card/50 rounded-xl border border-white/5 space-y-6">
-            {["Rights & Freedoms", "Transparency", "Fiscal Resp.", "Power Conc."].map((label, i) => (
+            {categoriesToDisplay.map((label, i) => (
               <div key={label} className="space-y-2">
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>{label}</span>
-                  <span className="font-mono text-primary">{(0.7 + (i * 0.05)).toFixed(2)}</span>
+                  <span className="truncate max-w-[200px]">{label}</span>
+                  <span className="font-mono text-primary">{(0.9).toFixed(2)}</span>
                 </div>
-                <Slider defaultValue={[70 + (i * 5)]} max={100} step={1} className="py-1" />
+                <Slider defaultValue={[90]} max={100} step={1} className="py-1" />
               </div>
             ))}
             <p className="text-[10px] text-muted-foreground/50 italic pt-2">
@@ -107,7 +111,7 @@ export default function SettingsPage() {
 
         <div className="pt-4">
           <div className="text-center space-y-1">
-            <p className="text-xs font-bold text-muted-foreground">SENTINEL v0.1.0-alpha</p>
+            <p className="text-xs font-bold text-muted-foreground">SENTINEL v0.2.0-beta</p>
             <p className="text-[10px] text-muted-foreground/50">Powered by Represent Labs</p>
           </div>
         </div>
