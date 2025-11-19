@@ -119,9 +119,27 @@ export function SentinelProvider({ children }: { children: ReactNode }) {
   const runAnalysis = async (title: string, text: string, issueType: IssueType, tags: string[]) => {
     setIsLoading(true);
     try {
-      const result = await runMockAnalysis(title, text, issueType);
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, text, issueType }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Analysis failed');
+      }
+      
+      const result = await response.json();
       setCurrentAnalysis(result);
       return result;
+    } catch (error) {
+      console.error('Failed to run analysis:', error);
+      toast({
+        title: "Analysis Failed",
+        description: "Unable to analyze the text. Please try again.",
+        variant: "destructive",
+      });
+      throw error;
     } finally {
       setIsLoading(false);
     }

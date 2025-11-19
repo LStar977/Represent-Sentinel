@@ -2,6 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertCaseSchema } from "@shared/schema";
+import { analyzeGovernanceText } from "./lib/analysis";
+import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/cases", async (req, res) => {
@@ -48,6 +50,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting case:", error);
       res.status(500).json({ error: "Failed to delete case" });
+    }
+  });
+
+  const analyzeRequestSchema = z.object({
+    title: z.string(),
+    text: z.string(),
+    issueType: z.string(),
+  });
+
+  app.post("/api/analyze", async (req, res) => {
+    try {
+      const validatedData = analyzeRequestSchema.parse(req.body);
+      const analysis = await analyzeGovernanceText(validatedData);
+      res.json(analysis);
+    } catch (error) {
+      console.error("Error analyzing text:", error);
+      res.status(500).json({ error: "Failed to analyze text" });
     }
   });
 
