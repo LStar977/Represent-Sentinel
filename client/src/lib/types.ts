@@ -4,6 +4,7 @@ export type Principle = {
   category: string;
   description: string;
   weight: number;
+  explanation?: string;
 };
 
 export type IssueType = 
