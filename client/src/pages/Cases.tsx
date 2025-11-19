@@ -1,12 +1,21 @@
 import { useSentinel } from '@/lib/store';
 import { Link } from 'wouter';
-import { FileText, Clock, ChevronRight, Plus } from 'lucide-react';
+import { FileText, Clock, ChevronRight, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
 export default function Cases() {
-  const { cases } = useSentinel();
+  const { cases, deleteCase } = useSentinel();
+
+  const handleDelete = async (e: React.MouseEvent, caseId: string, title: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (confirm(`Delete "${title}"? This action cannot be undone.`)) {
+      await deleteCase(caseId);
+    }
+  };
 
   return (
     <div className="animate-in fade-in duration-500 min-h-full flex flex-col">
@@ -49,9 +58,18 @@ export default function Cases() {
                         <span className="text-xs text-muted-foreground">{c.issueType}</span>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-muted-foreground/60">
-                      {format(new Date(c.createdAt), 'MMM d')}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono text-muted-foreground/60">
+                        {format(new Date(c.createdAt), 'MMM d')}
+                      </span>
+                      <button
+                        onClick={(e) => handleDelete(e, c.id, c.title)}
+                        className="w-6 h-6 rounded-full hover:bg-red-500/20 flex items-center justify-center transition-colors group"
+                        data-testid={`button-delete-${c.id}`}
+                      >
+                        <X className="w-4 h-4 text-muted-foreground/40 group-hover:text-red-500" />
+                      </button>
+                    </div>
                   </div>
                   <div className="flex items-center justify-between mt-3">
                     <div className="flex gap-2">
