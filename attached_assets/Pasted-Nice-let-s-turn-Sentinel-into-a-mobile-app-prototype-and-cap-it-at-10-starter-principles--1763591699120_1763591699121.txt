@@ -1,0 +1,323 @@
+Nice, let’s turn Sentinel into a **mobile app** prototype and cap it at **10 starter principles**.
+
+Here’s a prompt you can **copy-paste into Replit’s AI builder**:
+
+---
+
+**Prompt for Replit: Sentinel Mobile App Prototype**
+
+You are an expert mobile engineer.
+Build a **mobile app** prototype for:
+
+> **Sentinel – Governance Intelligence Engine by Represent Labs**
+
+Sentinel evaluates **laws, policies, and public decisions** against a library of **governance principles** and returns an analysis. For this prototype, use a **starter set of 10 principles** (mock data).
+
+---
+
+### Tech & Platform
+
+* Build a **React Native** app using **Expo** and **TypeScript**.
+* Mobile-first UX for **iOS and Android**.
+* Keep code organized into screens, components, and a simple mock API layer (no real backend required; use local JSON/mock services).
+
+Use **React Navigation** with a **bottom tab bar**.
+
+---
+
+### Branding & Style
+
+Use Represent Labs branding:
+
+* Dark background: `#040707` (rich black)
+* Gold accent: `#EABA58`
+* Light text/background elements: `#F4F5F6`
+
+Style guidelines:
+
+* Dark theme by default.
+* Gold for primary buttons, highlights, and active tabs.
+* Light gray for cards and surfaces (`#1A1C1E` or similar), text in `#F4F5F6`.
+* Clean, modern, minimalist—no clutter.
+
+---
+
+### App Structure (Navigation)
+
+Use a **bottom tab navigator** with 4 tabs:
+
+1. **Analyze**
+2. **Principles**
+3. **Cases**
+4. **Settings**
+
+Each tab should have its own stack (if needed) for detail screens.
+
+---
+
+## Screens & Features
+
+### 1. Analyze Screen (Main Workspace)
+
+This is the primary screen.
+
+**Layout:**
+
+* Title at top: **“New Analysis”**
+* Inputs in a scrollable view:
+
+  * Dropdown / picker: **Issue Type**
+
+    * Options: `Law`, `Policy`, `Regulation`, `Executive Order`, `Budget Decision`, `Other`
+  * Text input: **Title**
+  * Multiline text input: **“Paste law or policy text here…”**
+  * Tags input:
+
+    * Simplify as a single text input with placeholder:
+      “Tags (comma separated: Healthcare, Taxation…)”
+* Primary button: **“Analyze with Sentinel”**
+
+**Behavior:**
+
+* When user taps **Analyze**:
+
+  * Validate that Title and Text are not empty.
+  * Call a **mock analysis function** (no real AI).
+  * Show a **loading state** for ~1–2 seconds.
+  * Then navigate to **Analysis Result** screen.
+
+### 1b. Analysis Result Screen
+
+Display a static but realistic mock result based on the text the user entered (you can ignore content and always return the same mock structure).
+
+**Show:**
+
+* **Summary card**:
+
+  * Overall verdict pill: e.g. “At Risk” / “Aligned” (use “At Risk” as default).
+  * 2–3 sentences of explanation (hard-coded placeholder).
+
+* **Category scores** (use simple bars or progress indicators):
+
+  * Rights & Freedoms – score 45/100
+  * Transparency & Due Process – score 60/100
+  * Accountability & Corruption Risk – score 40/100
+  * Power Concentration – score 30/100
+  * Fiscal Responsibility – score 70/100
+
+* **Top flagged principles** list (pulled from the 10-principle mock set):
+
+  * For each:
+
+    * Principle ID (e.g., P-01)
+    * Name
+    * Status: “Aligned”, “Partially Violated”, or “Violated”
+    * Short explanation (1–2 sentences, placeholder text)
+
+* **Reasoning section**:
+
+  * Simple paragraph(s) describing how Sentinel “evaluated” the decision (mock).
+
+Buttons at bottom:
+
+* **“Save Report”** – saves the analysis to in-memory “cases” list.
+* **“Back to New Analysis”** – goes back to Analyze screen.
+
+---
+
+### 2. Principles Tab
+
+A **browsable list of 10 mock principles**.
+
+Use this exact mock data structure in TypeScript:
+
+```ts
+type Principle = {
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  weight: number;
+};
+```
+
+Seed the app with **10 principles** like:
+
+1. `P-01` – Equal Application of the Law
+
+   * category: "Rights & Freedoms"
+   * description: "The law must apply equally to all persons without favoritism or discrimination."
+   * weight: 0.9
+
+2. `P-02` – Protection from Arbitrary Detention
+
+   * category: "Rights & Freedoms"
+   * description: "No person may be deprived of liberty without clear, lawful cause and due process."
+   * weight: 0.9
+
+3. `P-03` – Transparency of Decision-Making
+
+   * category: "Transparency & Due Process"
+   * description: "Public decisions must be traceable, with reasons and procedures open to inspection."
+   * weight: 0.8
+
+4. `P-04` – Right to Public Participation
+
+   * category: "Rights & Freedoms"
+   * description: "Citizens must have meaningful opportunities to be heard before major decisions are made."
+   * weight: 0.8
+
+5. `P-05` – Non-Confiscation of Property without Just Cause
+
+   * category: "Rights & Freedoms"
+   * description: "Property rights may not be infringed without lawful basis, fair procedure, and just compensation."
+   * weight: 0.85
+
+6. `P-06` – Separation of Powers
+
+   * category: "Power Concentration"
+   * description: "No single office or body may accumulate unchecked legislative, executive, and judicial power."
+   * weight: 0.95
+
+7. `P-07` – Anti-Corruption and Conflict of Interest
+
+   * category: "Accountability & Corruption Risk"
+   * description: "Officials must avoid decisions that primarily benefit themselves, their patrons, or narrow interests."
+   * weight: 0.9
+
+8. `P-08` – Fiscal Transparency
+
+   * category: "Fiscal Responsibility"
+   * description: "Budgetary decisions, funding sources, and obligations must be disclosed in clear, understandable form."
+   * weight: 0.75
+
+9. `P-09` – Proportionality of Measures
+
+   * category: "Rights & Freedoms"
+   * description: "Government restrictions must be proportionate to the risks they address and the least restrictive means available."
+   * weight: 0.85
+
+10. `P-10` – Time-Limiting Extraordinary Powers
+
+    * category: "Power Concentration"
+    * description: "Emergency or extraordinary powers must be time-limited, reviewable, and subject to renewal by the people’s representatives."
+    * weight: 0.8
+
+````
+
+**UI:**
+
+- Search bar at top: filters principles by name or description.
+- Filter chip row: “All”, “Rights & Freedoms”, “Transparency & Due Process”, “Accountability & Corruption Risk”, “Power Concentration”, “Fiscal Responsibility”.
+- List of cards:
+  - Show `id`, `name`, `category` and 1–2 lines of description.
+  - Tap a card → open **Principle Detail** screen.
+
+**Principle Detail Screen:**
+
+- Show full `name`, `category`, `description`, `weight`.
+- Add a section: **“How Sentinel uses this principle”** with 2–3 lines of static explanatory text.
+- Add a section: **“Guiding questions”** (render 2–3 bullet points per principle; static placeholder).
+
+---
+
+### 3. Cases Tab (Saved Analyses)
+
+A simple view of **saved analyses** (stored in state; no persistence required).
+
+When user taps **“Save Report”** on the Analysis Result screen, push an object into a `cases` array:
+
+```ts
+type CaseSummary = {
+  id: string;         // e.g. "CASE-001"
+  title: string;
+  issueType: string;
+  tags: string[];
+  overallVerdict: "Aligned" | "At Risk" | "Violating";
+  createdAt: string;  // ISO string or formatted date
+};
+````
+
+**UI:**
+
+* If there are no saved cases, show an empty state:
+  “No analyses saved yet. Run an analysis and tap ‘Save Report’ to see it here.”
+* Otherwise, show a list:
+
+  * Title
+  * Issue type + verdict pill
+  * Created date and tags (small text)
+* Tap a case → **Case Detail** screen.
+
+**Case Detail Screen:**
+
+* Reuse the **Analysis Result** components:
+
+  * Title, type, tags
+  * Summary verdict
+  * Category scores
+  * Flagged principles
+  * Reasoning
+* Data can be stored with the case when saving (you can define an extended `CaseDetail` type that includes the full analysis JSON).
+
+---
+
+### 4. Settings Tab
+
+A lightweight settings screen for now.
+
+**Items:**
+
+* Text input: **Organization Name**
+* Dropdown: **Default Jurisdiction** (e.g., “Canada”, “United States”, “European Union”)
+* Sliders or numeric inputs for **category weighting** (purely cosmetic for now):
+
+  * Rights & Freedoms
+  * Transparency & Due Process
+  * Accountability & Corruption Risk
+  * Power Concentration
+  * Fiscal Responsibility
+* Toggles:
+
+  * “Show detailed principle breakdown”
+  * “Show simplified verdict labels”
+
+Store these settings in React context or local state (no persistence).
+
+---
+
+### Data & State
+
+* Keep all data **in-memory**:
+
+  * `principles`: the 10 principles listed above.
+  * `cases`: array of saved analyses.
+  * `settings`: from Settings tab.
+
+* Create a centralized “mock engine” function, e.g. `runMockAnalysis(input)`, that:
+
+  * Takes the user’s title, text, and tags.
+  * Returns a fixed analysis structure:
+
+    * overallVerdict
+    * category scores
+    * a subset of 3–5 principles with statuses and explanations.
+
+---
+
+### UX & Polish
+
+* Use consistent spacing and typography.
+* Use gold (`#EABA58`) for primary buttons and active tab icon.
+* Use light text (`#F4F5F6`) on the dark background.
+* Include simple **loading indicators** when running the “analysis”.
+* Make sure everything scrolls nicely on small screens (iPhone SE-level height).
+
+---
+
+Build this as a **clickable mobile prototype** that a founder can run in an Expo client, tap through, and show how Sentinel will eventually analyze real laws and policies—even though the “engine” is mock data for now.
+
+---
+
+You can paste that into Replit’s AI builder as the full project description.
+If you want, next we can design **copy for each screen** (wording for verdicts, tooltips, etc.) so it feels even more like a real product.
