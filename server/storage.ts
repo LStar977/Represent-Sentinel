@@ -1,38 +1,51 @@
-import { type User, type InsertUser } from "@shared/schema";
+import { type User, type InsertUser, type Case, type InsertCase, cases } from "@shared/schema";
 import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  
+  getAllCases(): Promise<Case[]>;
+  getCaseByCaseId(caseId: string): Promise<Case | undefined>;
+  createCase(caseData: InsertCase): Promise<Case>;
+  deleteCase(caseId: string): Promise<boolean>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DbStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    return undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    return undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    throw new Error("Not implemented");
+  }
+
+  async getAllCases(): Promise<Case[]> {
+    const result = await db.select().from(cases).orderBy(desc(cases.createdAt));
+    return result;
+  }
+
+  async getCaseByCaseId(caseId: string): Promise<Case | undefined> {
+    const result = await db.select().from(cases).where(eq(cases.caseId, caseId)).limit(1);
+    return result[0];
+  }
+
+  async createCase(caseData: InsertCase): Promise<Case> {
+    const result = await db.insert(cases).values(caseData).returning();
+    return result[0];
+  }
+
+  async deleteCase(caseId: string): Promise<boolean> {
+    const result = await db.delete(cases).where(eq(cases.caseId, caseId)).returning();
+    return result.length > 0;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DbStorage();

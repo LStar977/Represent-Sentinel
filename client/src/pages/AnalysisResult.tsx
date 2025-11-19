@@ -5,10 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { useEffect } from 'react';
-import { AnalysisResult } from '@/lib/types';
+import { AnalysisResult, IssueType } from '@/lib/types';
 
 export default function AnalysisResultPage() {
-  const { currentAnalysis, saveCase } = useSentinel();
+  const { currentAnalysis, saveCase, draftAnalysis } = useSentinel();
   const [location, setLocation] = useLocation();
 
   // If accessed directly without analysis, go back
@@ -20,16 +20,16 @@ export default function AnalysisResultPage() {
 
   if (!currentAnalysis) return null;
 
-  const handleSave = () => {
-    saveCase({
-      id: `CASE-${Date.now().toString().slice(-4)}`,
-      title: "New Analysis", // In a real app we'd pass this from the previous screen
-      issueType: "Law", // Same here
-      tags: [],
+  const handleSave = async () => {
+    await saveCase({
+      id: `CASE-${Date.now().toString(36).toUpperCase()}`,
+      title: draftAnalysis?.title || "Untitled Analysis",
+      issueType: (draftAnalysis?.issueType || "Law") as IssueType,
+      tags: draftAnalysis?.tags ? draftAnalysis.tags.split(',').map((t: string) => t.trim()).filter(Boolean) : [],
       overallVerdict: currentAnalysis.overallVerdict,
       createdAt: new Date().toISOString(),
       analysis: currentAnalysis,
-      text: "Original text would be here..."
+      text: draftAnalysis?.text || ""
     });
     setLocation('/cases');
   };

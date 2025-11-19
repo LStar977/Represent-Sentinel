@@ -14,7 +14,7 @@ import logo from '@/assets/logo.png';
 const ISSUE_TYPES: IssueType[] = ['Law', 'Policy', 'Regulation', 'Executive Order', 'Budget Decision', 'Other'];
 
 export default function Analyze() {
-  const { runAnalysis, isLoading } = useSentinel();
+  const { runAnalysis, isLoading, setDraftAnalysis } = useSentinel();
   const [, setLocation] = useLocation();
   
   const [title, setTitle] = useState('');
@@ -24,6 +24,8 @@ export default function Analyze() {
 
   const handleAnalyze = async () => {
     if (!title.trim() || !text.trim()) return;
+    
+    setDraftAnalysis({ title, text, issueType, tags });
     
     await runAnalysis(
       title, 

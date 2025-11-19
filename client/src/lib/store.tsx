@@ -1,23 +1,39 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { CaseSummary, AppSettings, AnalysisResult, IssueType } from './types';
 import { runMockAnalysis } from './data';
 import { useToast } from '@/hooks/use-toast';
+import { casesApi } from './api';
+import { Case } from '@shared/schema';
 
 interface SentinelContextType {
   cases: CaseSummary[];
   settings: AppSettings;
-  saveCase: (newCase: CaseSummary) => void;
+  saveCase: (newCase: CaseSummary) => Promise<void>;
+  deleteCase: (caseId: string) => Promise<void>;
   updateSettings: (newSettings: Partial<AppSettings>) => void;
   runAnalysis: (title: string, text: string, issueType: IssueType, tags: string[]) => Promise<AnalysisResult>;
   isLoading: boolean;
   currentAnalysis: AnalysisResult | null;
   setCurrentAnalysis: (analysis: AnalysisResult | null) => void;
-  // Temporary state for the form inputs to persist between tabs if needed (optional, but good UX)
   draftAnalysis: { title: string; text: string; issueType: string; tags: string } | null;
   setDraftAnalysis: (draft: any) => void;
+  refreshCases: () => Promise<void>;
 }
 
 const SentinelContext = createContext<SentinelContextType | undefined>(undefined);
+
+function convertDbCaseToSummary(dbCase: Case): CaseSummary {
+  return {
+    id: dbCase.caseId,
+    title: dbCase.title,
+    issueType: dbCase.issueType as IssueType,
+    tags: dbCase.tags,
+    createdAt: new Date(dbCase.createdAt).toISOString(),
+    analysis: dbCase.analysis as AnalysisResult,
+    overallVerdict: dbCase.overallVerdict as any,
+    text: dbCase.text,
+  };
+}
 
 export function SentinelProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
@@ -33,12 +49,67 @@ export function SentinelProvider({ children }: { children: ReactNode }) {
     showSimplifiedVerdicts: false,
   });
 
-  const saveCase = (newCase: CaseSummary) => {
-    setCases((prev) => [newCase, ...prev]);
-    toast({
-      title: "Analysis Saved",
-      description: "This report has been added to your cases.",
-    });
+  const refreshCases = async () => {
+    try {
+      const dbCases = await casesApi.getAll();
+      const summaries = dbCases.map(convertDbCaseToSummary);
+      setCases(summaries);
+    } catch (error) {
+      console.error('Failed to fetch cases:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load saved cases.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  useEffect(() => {
+    refreshCases();
+  }, []);
+
+  const saveCase = async (newCase: CaseSummary) => {
+    try {
+      await casesApi.create({
+        caseId: newCase.id,
+        title: newCase.title,
+        issueType: newCase.issueType,
+        tags: newCase.tags,
+        overallVerdict: newCase.overallVerdict,
+        text: newCase.text,
+        analysis: newCase.analysis as any,
+      });
+      await refreshCases();
+      toast({
+        title: "Analysis Saved",
+        description: "This report has been added to your cases.",
+      });
+    } catch (error) {
+      console.error('Failed to save case:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save the analysis.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const deleteCase = async (caseId: string) => {
+    try {
+      await casesApi.delete(caseId);
+      await refreshCases();
+      toast({
+        title: "Case Deleted",
+        description: "The case has been removed.",
+      });
+    } catch (error) {
+      console.error('Failed to delete case:', error);
+      toast({
+        title: "Error",
+        description: "Failed to delete the case.",
+        variant: "destructive",
+      });
+    }
   };
 
   const updateSettings = (newSettings: Partial<AppSettings>) => {
@@ -62,13 +133,15 @@ export function SentinelProvider({ children }: { children: ReactNode }) {
         cases,
         settings,
         saveCase,
+        deleteCase,
         updateSettings,
         runAnalysis,
         isLoading,
         currentAnalysis,
         setCurrentAnalysis,
         draftAnalysis,
-        setDraftAnalysis
+        setDraftAnalysis,
+        refreshCases,
       }}
     >
       {children}

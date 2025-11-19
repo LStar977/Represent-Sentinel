@@ -1,13 +1,55 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { insertCaseSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  app.get("/api/cases", async (req, res) => {
+    try {
+      const allCases = await storage.getAllCases();
+      res.json(allCases);
+    } catch (error) {
+      console.error("Error fetching cases:", error);
+      res.status(500).json({ error: "Failed to fetch cases" });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.get("/api/cases/:caseId", async (req, res) => {
+    try {
+      const caseItem = await storage.getCaseByCaseId(req.params.caseId);
+      if (!caseItem) {
+        return res.status(404).json({ error: "Case not found" });
+      }
+      res.json(caseItem);
+    } catch (error) {
+      console.error("Error fetching case:", error);
+      res.status(500).json({ error: "Failed to fetch case" });
+    }
+  });
+
+  app.post("/api/cases", async (req, res) => {
+    try {
+      const validatedData = insertCaseSchema.parse(req.body);
+      const newCase = await storage.createCase(validatedData);
+      res.status(201).json(newCase);
+    } catch (error) {
+      console.error("Error creating case:", error);
+      res.status(400).json({ error: "Failed to create case" });
+    }
+  });
+
+  app.delete("/api/cases/:caseId", async (req, res) => {
+    try {
+      const deleted = await storage.deleteCase(req.params.caseId);
+      if (!deleted) {
+        return res.status(404).json({ error: "Case not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting case:", error);
+      res.status(500).json({ error: "Failed to delete case" });
+    }
+  });
 
   const httpServer = createServer(app);
 
