@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useSentinel } from '@/lib/store';
 import { useLocation } from 'wouter';
-import { Shield, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronRight, Loader2 } from 'lucide-react';
 import { IssueType } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import logo from '@/assets/logo.png';
 
 const ISSUE_TYPES: IssueType[] = ['Law', 'Policy', 'Regulation', 'Executive Order', 'Budget Decision', 'Other'];
 
@@ -37,8 +38,8 @@ export default function Analyze() {
   return (
     <div className="px-6 py-6 space-y-8 animate-in fade-in duration-500">
       <header className="space-y-2">
-        <div className="flex items-center gap-2 mb-4">
-          <Shield className="text-primary w-8 h-8" />
+        <div className="flex items-center gap-3 mb-4">
+          <img src={logo} alt="Represent Logo" className="w-10 h-10 rounded-full border border-primary/20" />
           <h1 className="text-2xl font-bold tracking-tight">Sentinel</h1>
         </div>
         <h2 className="text-3xl font-semibold text-foreground">New Analysis</h2>

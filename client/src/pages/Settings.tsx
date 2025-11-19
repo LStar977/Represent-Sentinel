@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider';
 import { Settings as SettingsIcon, User, Globe } from 'lucide-react';
 import { MOCK_CATEGORIES } from '@/lib/data';
+import logo from '@/assets/logo.png';
 
 export default function SettingsPage() {
   const { settings, updateSettings } = useSentinel();
@@ -110,9 +111,12 @@ export default function SettingsPage() {
         </section>
 
         <div className="pt-4">
-          <div className="text-center space-y-1">
-            <p className="text-xs font-bold text-muted-foreground">SENTINEL v0.2.0-beta</p>
-            <p className="text-[10px] text-muted-foreground/50">Powered by Represent Labs</p>
+          <div className="text-center space-y-3">
+            <img src={logo} alt="Represent Logo" className="w-10 h-10 mx-auto opacity-80 rounded-full grayscale hover:grayscale-0 transition-all" />
+            <div className="space-y-0.5">
+              <p className="text-xs font-bold text-muted-foreground">SENTINEL v0.2.0-beta</p>
+              <p className="text-[10px] text-muted-foreground/50">Powered by Represent Labs</p>
+            </div>
           </div>
         </div>
       </div>
