@@ -118,6 +118,25 @@ export default function AnalysisResultPage() {
           </p>
         </div>
 
+        {/* Represent Vote Proposal */}
+        {currentAnalysis.representVoteProposal && currentAnalysis.representVoteProposal.length > 0 && (
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Represent Vote Proposal</h3>
+            <div className="space-y-3">
+              {currentAnalysis.representVoteProposal.map((question, index) => (
+                <div key={index} className="bg-card/50 rounded-xl p-4 border border-white/5">
+                  <div className="flex items-start gap-3">
+                    <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <span className="text-xs font-bold text-primary">{index + 1}</span>
+                    </div>
+                    <p className="text-sm text-foreground leading-relaxed">{question}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Actions */}
         <div className="flex flex-col gap-3 pt-4">
           <Button onClick={handleSave} size="lg" className="w-full bg-primary text-primary-foreground font-bold hover:bg-primary/90">

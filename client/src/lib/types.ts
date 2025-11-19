@@ -35,6 +35,7 @@ export type AnalysisResult = {
   categoryScores: CategoryScore[];
   flaggedPrinciples: FlaggedPrinciple[];
   reasoning: string;
+  representVoteProposal?: string[];
 };
 
 export type CaseSummary = {
