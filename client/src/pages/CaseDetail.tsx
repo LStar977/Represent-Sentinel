@@ -1,6 +1,6 @@
 import { useSentinel } from '@/lib/store';
 import { useRoute, Link } from 'wouter';
-import { ArrowLeft, Save, Share2, AlertTriangle, CheckCircle, Info, Clock } from 'lucide-react';
+import { ArrowLeft, Download, AlertTriangle, CheckCircle, Info, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -15,6 +15,19 @@ export default function CaseDetail() {
 
   const { analysis } = caseItem;
 
+  const handleDownload = () => {
+    const dataStr = JSON.stringify(caseItem, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `sentinel-analysis-${caseItem.id}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="animate-in slide-in-from-right duration-500 pb-8 bg-background min-h-full">
       {/* Header */}
@@ -25,7 +38,11 @@ export default function CaseDetail() {
           </Button>
         </Link>
         <span className="font-mono font-medium text-primary tracking-wide text-xs">{caseItem.id}</span>
-        <div className="w-9" />
+        <div className="flex gap-2">
+          <Button variant="ghost" size="icon" onClick={handleDownload} className="text-muted-foreground hover:text-foreground">
+            <Download className="w-5 h-5" />
+          </Button>
+        </div>
       </div>
 
       <div className="px-6 py-6 space-y-8">
