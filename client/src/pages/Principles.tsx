@@ -54,7 +54,8 @@ export default function Principles() {
       </div>
 
       <div className="p-6 lg:p-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {/* Mobile: Vertical Grid, Desktop: Horizontal Scroll */}
+        <div className="md:hidden grid grid-cols-1 gap-4">
           {filteredPrinciples.map((p) => (
             <Link key={p.id} href={`/principles/${p.id}`}>
               <div className="group bg-card hover:bg-card/80 transition-colors border border-white/5 rounded-xl p-4 cursor-pointer active:scale-[0.98] h-full flex flex-col">
@@ -71,8 +72,28 @@ export default function Principles() {
             </Link>
           ))}
         </div>
+        
+        {/* Desktop: Horizontal Scroll */}
+        <div className="hidden md:flex gap-4 overflow-x-auto pb-4">
+          {filteredPrinciples.map((p) => (
+            <Link key={p.id} href={`/principles/${p.id}`}>
+              <div className="group bg-card hover:bg-card/80 transition-colors border border-white/5 rounded-xl p-4 cursor-pointer active:scale-[0.98] flex flex-col w-80 flex-shrink-0">
+                <div className="flex justify-between items-start mb-2">
+                  <span className="font-mono text-xs text-primary font-medium px-1.5 py-0.5 bg-primary/10 rounded">{p.id}</span>
+                  <ChevronRight className="text-muted-foreground/50 w-4 h-4 group-hover:text-primary transition-colors" />
+                </div>
+                <h3 className="font-semibold text-foreground mb-1">{p.name}</h3>
+                <p className="text-xs text-muted-foreground mb-3">{p.category}</p>
+                <p className="text-sm text-muted-foreground/80 line-clamp-3 leading-relaxed flex-1">
+                  {p.description}
+                </p>
+              </div>
+            </Link>
+          ))}
+        </div>
+        
         {filteredPrinciples.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground col-span-full">
+          <div className="text-center py-12 text-muted-foreground">
             No principles found matching your criteria.
           </div>
         )}
