@@ -23,7 +23,7 @@ export default function PrincipleDetail() {
         <div className="w-9" /> 
       </div>
 
-      <div className="p-6 space-y-8">
+      <div className="p-6 lg:p-12 space-y-8 max-w-4xl mx-auto">
         <div>
           <h1 className="text-2xl font-bold leading-tight mb-2">{principle.name}</h1>
           <span className="inline-block px-2 py-1 rounded-md bg-muted text-xs font-medium text-muted-foreground">

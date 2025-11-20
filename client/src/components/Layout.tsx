@@ -16,7 +16,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-neutral-950 flex justify-center font-sans text-foreground">
       {/* Responsive Container - Mobile centered, Desktop expanded */}
-      <div className="w-full max-w-md lg:max-w-6xl bg-background min-h-screen lg:h-screen flex flex-col lg:flex-row relative shadow-2xl overflow-hidden border-x border-white/5">
+      <div className="w-full max-w-md md:max-w-4xl lg:max-w-6xl bg-background min-h-screen lg:h-screen flex flex-col lg:flex-row relative shadow-2xl overflow-hidden border-x border-white/5">
         
         {/* Desktop Side Navigation - Hidden on mobile */}
         <div className="hidden lg:flex flex-col w-64 bg-card/30 border-r border-white/5 p-6 shrink-0">
@@ -30,16 +30,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
               const Icon = tab.icon;
               
               return (
-                <Link key={tab.name} href={tab.path}>
-                  <a className={cn(
+                <Link 
+                  key={tab.name} 
+                  href={tab.path}
+                  className={cn(
                     "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200",
                     isActive 
                       ? "bg-primary/10 text-primary font-medium" 
                       : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
-                  )}>
-                    <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
-                    <span>{tab.name}</span>
-                  </a>
+                  )}
+                >
+                  <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
+                  <span>{tab.name}</span>
                 </Link>
               );
             })}
@@ -70,21 +72,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
               const Icon = tab.icon;
               
               return (
-                <Link key={tab.name} href={tab.path}>
-                  <a className="flex flex-col items-center gap-1.5 w-16 group active:scale-95 transition-transform">
-                    <div className={cn(
-                      "p-1.5 rounded-xl transition-colors duration-300",
-                      isActive ? "bg-primary/10 text-primary" : "text-muted-foreground group-hover:text-foreground"
-                    )}>
-                      <Icon size={24} strokeWidth={isActive ? 2.5 : 2} />
-                    </div>
-                    <span className={cn(
-                      "text-[10px] font-medium transition-colors",
-                      isActive ? "text-primary" : "text-muted-foreground"
-                    )}>
-                      {tab.name}
-                    </span>
-                  </a>
+                <Link 
+                  key={tab.name} 
+                  href={tab.path}
+                  className="flex flex-col items-center gap-1.5 w-16 group active:scale-95 transition-transform"
+                >
+                  <div className={cn(
+                    "p-1.5 rounded-xl transition-colors duration-300",
+                    isActive ? "bg-primary/10 text-primary" : "text-muted-foreground group-hover:text-foreground"
+                  )}>
+                    <Icon size={24} strokeWidth={isActive ? 2.5 : 2} />
+                  </div>
+                  <span className={cn(
+                    "text-[10px] font-medium transition-colors",
+                    isActive ? "text-primary" : "text-muted-foreground"
+                  )}>
+                    {tab.name}
+                  </span>
                 </Link>
               );
             })}
