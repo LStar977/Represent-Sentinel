@@ -45,7 +45,7 @@ export default function CaseDetail() {
         </div>
       </div>
 
-      <div className="px-6 lg:px-12 py-6 lg:py-12 space-y-8 max-w-6xl mx-auto">
+      <div className="px-6 py-6 space-y-8">
         {/* Title Block */}
         <div>
           <div className="flex items-center gap-2 mb-2 text-xs text-muted-foreground">

@@ -19,12 +19,12 @@ export default function Cases() {
 
   return (
     <div className="animate-in fade-in duration-500 min-h-full flex flex-col">
-      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-xl pb-4 pt-6 px-6 lg:px-12 border-b border-white/5 flex justify-between items-end">
-        <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">Cases</h1>
+      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-xl pb-4 pt-6 px-6 border-b border-white/5 flex justify-between items-end">
+        <h1 className="text-2xl font-bold tracking-tight">Cases</h1>
         <div className="text-xs font-mono text-muted-foreground mb-1">{cases.length} RECORDS</div>
       </div>
 
-      <div className="p-6 lg:p-12 flex-1">
+      <div className="p-6 flex-1">
         {cases.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center space-y-4 mt-20 opacity-60">
             <div className="w-16 h-16 rounded-full bg-muted/50 flex items-center justify-center mb-2">
@@ -39,7 +39,7 @@ export default function Cases() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="space-y-4">
             {cases.map((c) => (
               <Link key={c.id} href={`/cases/${c.id}`}>
                 <div className="bg-card hover:bg-card/80 transition-colors border border-white/5 rounded-xl p-4 cursor-pointer active:scale-[0.98]">
