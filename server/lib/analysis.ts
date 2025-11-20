@@ -37,7 +37,8 @@ When analyzing text, you must:
 3. Provide an overall verdict: "Aligned", "At Risk", or "Violating"
 4. Give clear explanations for each flagged principle
 5. Provide a comprehensive summary and reasoning
-6. Generate 3 yes/no questions for the Represent Vote Proposal that people could vote on to address the governance issues found
+6. For any violations or partial violations, suggest specific corrections or revisions to improve the text
+7. Generate 3 yes/no questions for the Represent Vote Proposal that people could vote on to address the governance issues found
 
 Return your analysis as JSON matching this exact structure:
 {
@@ -57,6 +58,11 @@ Return your analysis as JSON matching this exact structure:
     },
     ...
   ],
+  "sentinelCorrections": [
+    "First specific correction or revision to address a violation (be concrete and actionable)",
+    "Second specific correction or revision to address a violation",
+    "Third specific correction or revision to address a violation"
+  ],
   "representVoteProposal": [
     "First yes/no question about addressing key governance issues",
     "Second yes/no question about addressing key governance issues",
@@ -71,6 +77,7 @@ Guidelines:
 - "Aligned" means explicit support and protection of the principle
 - Category scores should reflect overall alignment: 0-40 (severe issues), 41-70 (concerns), 71-100 (good alignment)
 - Overall verdict: "Violating" if major violations exist, "At Risk" if concerning patterns, "Aligned" if generally protective of rights
+- Sentinel Corrections should provide specific, actionable revisions to address each violation. These should be concrete suggestions for how to rewrite or amend the text to align with proper governance principles. Only include corrections for violations or partial violations (not for aligned principles).
 - Represent Vote Proposal questions should be clear, actionable yes/no questions that directly address the governance violations or concerns identified in the analysis. They should be specific to this legislation and offer meaningful reforms.`;
 
 export interface AnalysisRequest {
@@ -90,6 +97,7 @@ export interface AnalysisResult {
     status: "Violated" | "Partially Violated" | "Aligned";
     explanation: string;
   }>;
+  sentinelCorrections?: string[];
   representVoteProposal: string[];
 }
 

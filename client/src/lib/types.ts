@@ -35,6 +35,7 @@ export type AnalysisResult = {
   categoryScores: CategoryScore[];
   flaggedPrinciples: FlaggedPrinciple[];
   reasoning: string;
+  sentinelCorrections?: string[];
   representVoteProposal?: string[];
 };
 
