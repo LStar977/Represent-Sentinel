@@ -65,7 +65,7 @@ export default function AnalysisResultPage() {
         </div>
 
         {/* Two Column Grid on Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Category Scores */}
           <div className="space-y-4">
             <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Category Assessment</h3>
