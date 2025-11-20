@@ -119,6 +119,7 @@ Provide a comprehensive governance analysis in JSON format.`;
     ],
     response_format: { type: "json_object" },
     max_tokens: 8192,
+    temperature: 0, // Deterministic output - same input always produces same result
   });
 
   const result = completion.choices[0]?.message?.content;
