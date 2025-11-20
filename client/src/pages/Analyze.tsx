@@ -38,39 +38,42 @@ export default function Analyze() {
   };
 
   return (
-    <div className="px-6 py-6 space-y-8 animate-in fade-in duration-500">
+    <div className="px-6 lg:px-12 py-6 lg:py-10 space-y-8 animate-in fade-in duration-500 max-w-4xl lg:mx-auto">
       <header className="space-y-2">
-        <div className="flex items-center gap-3 mb-4">
-          <img src={logo} alt="Represent Logo" className="w-10 h-10 rounded-full border border-primary/20" />
+        <div className="flex items-center gap-3 mb-4 lg:hidden">
+          <img src={logo} alt="Represent Logo" className="w-10 h-10 rounded-full border border-primary/20" data-testid="img-logo-mobile" />
           <h1 className="text-2xl font-bold tracking-tight">Sentinel</h1>
         </div>
-        <h2 className="text-3xl font-semibold text-foreground">New Analysis</h2>
-        <p className="text-muted-foreground">Evaluate governance text against core principles.</p>
+        <h2 className="text-3xl lg:text-4xl font-semibold text-foreground">New Analysis</h2>
+        <p className="text-muted-foreground lg:text-lg">Evaluate governance text against core principles.</p>
       </header>
 
       <div className="space-y-6">
-        <div className="space-y-2">
-          <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Issue Type</Label>
-          <Select value={issueType} onValueChange={(v) => setIssueType(v as IssueType)}>
-            <SelectTrigger className="bg-card border-white/10 h-12 text-base">
-              <SelectValue placeholder="Select type" />
-            </SelectTrigger>
-            <SelectContent className="bg-card border-white/10 text-foreground">
-              {ISSUE_TYPES.map(t => (
-                <SelectItem key={t} value={t}>{t}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Issue Type</Label>
+            <Select value={issueType} onValueChange={(v) => setIssueType(v as IssueType)}>
+              <SelectTrigger className="bg-card border-white/10 h-12 text-base" data-testid="select-issue-type">
+                <SelectValue placeholder="Select type" />
+              </SelectTrigger>
+              <SelectContent className="bg-card border-white/10 text-foreground">
+                {ISSUE_TYPES.map(t => (
+                  <SelectItem key={t} value={t}>{t}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        <div className="space-y-2">
-          <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Title</Label>
-          <Input 
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Public Safety Act 2024"
-            className="bg-card border-white/10 h-12 text-base placeholder:text-muted-foreground/50"
-          />
+          <div className="space-y-2">
+            <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Title</Label>
+            <Input 
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Public Safety Act 2024"
+              className="bg-card border-white/10 h-12 text-base placeholder:text-muted-foreground/50"
+              data-testid="input-title"
+            />
+          </div>
         </div>
 
         <div className="space-y-2">
@@ -79,7 +82,8 @@ export default function Analyze() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste law or policy text here..."
-            className="bg-card border-white/10 min-h-[200px] text-base leading-relaxed resize-none placeholder:text-muted-foreground/50 p-4"
+            className="bg-card border-white/10 min-h-[200px] lg:min-h-[300px] text-base leading-relaxed resize-none placeholder:text-muted-foreground/50 p-4"
+            data-testid="textarea-text"
           />
         </div>
 
@@ -90,6 +94,7 @@ export default function Analyze() {
             onChange={(e) => setTags(e.target.value)}
             placeholder="Healthcare, Taxation..."
             className="bg-card border-white/10 h-12 text-base placeholder:text-muted-foreground/50"
+            data-testid="input-tags"
           />
         </div>
 
@@ -97,9 +102,10 @@ export default function Analyze() {
           onClick={handleAnalyze}
           disabled={isLoading || !title || !text}
           className={cn(
-            "w-full h-14 text-base font-bold tracking-wide shadow-lg shadow-primary/20 transition-all",
+            "w-full lg:w-auto lg:px-12 h-14 text-base font-bold tracking-wide shadow-lg shadow-primary/20 transition-all",
             isLoading ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-[1.02]"
           )}
+          data-testid="button-analyze"
         >
           {isLoading ? (
             <span className="flex items-center gap-2">

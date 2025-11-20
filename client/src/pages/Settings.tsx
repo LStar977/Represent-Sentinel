@@ -16,24 +16,25 @@ export default function SettingsPage() {
 
   return (
     <div className="animate-in fade-in duration-500 pb-10">
-      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-xl pb-4 pt-6 px-6 border-b border-white/5">
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-xl pb-4 pt-6 px-6 lg:px-12 border-b border-white/5">
+        <h1 className="text-2xl lg:text-3xl font-bold tracking-tight" data-testid="text-page-title">Settings</h1>
       </div>
 
-      <div className="p-6 space-y-8">
+      <div className="p-6 lg:px-12 space-y-8 max-w-4xl lg:mx-auto">
         {/* Organization */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 text-primary mb-2">
             <User className="w-4 h-4" />
             <h3 className="text-xs font-bold uppercase tracking-wider">Profile</h3>
           </div>
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Organization Name</Label>
               <Input 
                 value={settings.organizationName}
                 onChange={(e) => updateSettings({ organizationName: e.target.value })}
                 className="bg-card border-white/10"
+                data-testid="input-organization"
               />
             </div>
             <div className="space-y-2">
@@ -42,7 +43,7 @@ export default function SettingsPage() {
                 value={settings.defaultJurisdiction} 
                 onValueChange={(val) => updateSettings({ defaultJurisdiction: val })}
               >
-                <SelectTrigger className="bg-card border-white/10">
+                <SelectTrigger className="bg-card border-white/10" data-testid="select-jurisdiction">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

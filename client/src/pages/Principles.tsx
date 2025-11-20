@@ -19,24 +19,26 @@ export default function Principles() {
 
   return (
     <div className="animate-in fade-in duration-500">
-      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-xl pb-4 pt-6 px-6 border-b border-white/5 space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight">Principles</h1>
+      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-xl pb-4 pt-6 px-6 lg:px-12 border-b border-white/5 space-y-4">
+        <h1 className="text-2xl lg:text-3xl font-bold tracking-tight" data-testid="text-page-title">Principles</h1>
         
-        <div className="relative">
+        <div className="relative max-w-2xl">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
           <Input 
             placeholder="Search governance principles..." 
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 bg-card border-white/10 h-10 text-sm"
+            data-testid="input-search"
           />
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-6 px-6">
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide -mx-6 px-6 lg:-mx-12 lg:px-12">
           <Badge 
             variant={filter === null ? "default" : "outline"}
             onClick={() => setFilter(null)}
             className="cursor-pointer whitespace-nowrap h-8 px-4 rounded-full"
+            data-testid="badge-filter-all"
           >
             All
           </Badge>
@@ -46,6 +48,7 @@ export default function Principles() {
               variant={filter === cat ? "default" : "outline"}
               onClick={() => setFilter(cat === filter ? null : cat)}
               className="cursor-pointer whitespace-nowrap h-8 px-4 rounded-full border-white/10 hover:bg-white/5"
+              data-testid={`badge-filter-${cat.toLowerCase().replace(/\s+/g, '-')}`}
             >
               {cat}
             </Badge>
@@ -53,15 +56,15 @@ export default function Principles() {
         </div>
       </div>
 
-      <div className="p-6 space-y-4">
+      <div className="p-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
         {filteredPrinciples.map((p) => (
           <Link key={p.id} href={`/principles/${p.id}`}>
-            <div className="group bg-card hover:bg-card/80 transition-colors border border-white/5 rounded-xl p-4 cursor-pointer active:scale-[0.98]">
+            <div className="group bg-card hover:bg-card/80 transition-colors border border-white/5 rounded-xl p-4 cursor-pointer active:scale-[0.98] h-full" data-testid={`card-principle-${p.id}`}>
               <div className="flex justify-between items-start mb-2">
-                <span className="font-mono text-xs text-primary font-medium px-1.5 py-0.5 bg-primary/10 rounded">{p.id}</span>
+                <span className="font-mono text-xs text-primary font-medium px-1.5 py-0.5 bg-primary/10 rounded" data-testid={`text-principle-id-${p.id}`}>{p.id}</span>
                 <ChevronRight className="text-muted-foreground/50 w-4 h-4 group-hover:text-primary transition-colors" />
               </div>
-              <h3 className="font-semibold text-foreground mb-1">{p.name}</h3>
+              <h3 className="font-semibold text-foreground mb-1" data-testid={`text-principle-name-${p.id}`}>{p.name}</h3>
               <p className="text-xs text-muted-foreground mb-3">{p.category}</p>
               <p className="text-sm text-muted-foreground/80 line-clamp-2 leading-relaxed">
                 {p.description}
