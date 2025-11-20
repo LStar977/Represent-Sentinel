@@ -119,48 +119,44 @@ export default function AnalysisResultPage() {
         </div>
 
         {/* Sentinel Corrections */}
-        {currentAnalysis.sentinelCorrections && currentAnalysis.sentinelCorrections.length > 0 && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Wrench className="w-4 h-4 text-primary" />
-              <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Sentinel Corrections</h3>
-            </div>
-            <p className="text-xs text-muted-foreground/80">
-              Suggested revisions to address violations and improve alignment with governance principles
-            </p>
-            <div className="space-y-3">
-              {currentAnalysis.sentinelCorrections.map((correction, index) => (
-                <div key={index} className="bg-amber-500/5 rounded-xl p-4 border border-amber-500/20" data-testid={`card-correction-${index}`}>
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="text-xs font-bold text-amber-500">{index + 1}</span>
-                    </div>
-                    <p className="text-sm text-foreground leading-relaxed">{correction}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Wrench className="w-4 h-4 text-primary" />
+            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Sentinel Corrections</h3>
           </div>
-        )}
+          <p className="text-xs text-muted-foreground/80">
+            Suggested revisions to address violations and improve alignment with governance principles
+          </p>
+          <div className="space-y-3">
+            {currentAnalysis.sentinelCorrections.map((correction, index) => (
+              <div key={index} className="bg-amber-500/5 rounded-xl p-4 border border-amber-500/20" data-testid={`card-correction-${index}`}>
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-xs font-bold text-amber-500">{index + 1}</span>
+                  </div>
+                  <p className="text-sm text-foreground leading-relaxed">{correction}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
 
         {/* Represent Vote Proposal */}
-        {currentAnalysis.representVoteProposal && currentAnalysis.representVoteProposal.length > 0 && (
-          <div className="space-y-4">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Represent Vote Proposal</h3>
-            <div className="space-y-3">
-              {currentAnalysis.representVoteProposal.map((question, index) => (
-                <div key={index} className="bg-card/50 rounded-xl p-4 border border-white/5" data-testid={`card-vote-proposal-${index}`}>
-                  <div className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <span className="text-xs font-bold text-primary">{index + 1}</span>
-                    </div>
-                    <p className="text-sm text-foreground leading-relaxed">{question}</p>
+        <div className="space-y-4">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Represent Vote Proposal</h3>
+          <div className="space-y-3">
+            {currentAnalysis.representVoteProposal.map((question, index) => (
+              <div key={index} className="bg-card/50 rounded-xl p-4 border border-white/5" data-testid={`card-vote-proposal-${index}`}>
+                <div className="flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <span className="text-xs font-bold text-primary">{index + 1}</span>
                   </div>
+                  <p className="text-sm text-foreground leading-relaxed">{question}</p>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
-        )}
+        </div>
 
         {/* Actions */}
         <div className="flex flex-col lg:flex-row gap-3 pt-4">
