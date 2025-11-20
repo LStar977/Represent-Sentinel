@@ -1,6 +1,7 @@
 import { useLocation, Link } from "wouter";
-import { Search, BookOpen, FileText, Settings, Shield } from "lucide-react";
+import { Search, BookOpen, FileText, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
+import logo from "@/assets/logo.png";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -20,7 +21,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Desktop Side Navigation - Hidden on mobile */}
         <div className="hidden lg:flex flex-col w-64 bg-card/30 border-r border-white/5 p-6 shrink-0">
           <div className="flex items-center gap-3 mb-8">
-            <Shield className="w-8 h-8 text-primary" />
+            <img src={logo} alt="Represent Logo" className="w-10 h-10 rounded-full border border-primary/20" />
             <h1 className="text-xl font-bold">Sentinel</h1>
           </div>
           <nav className="flex flex-col gap-2">
