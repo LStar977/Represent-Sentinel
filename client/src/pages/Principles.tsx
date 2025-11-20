@@ -19,8 +19,8 @@ export default function Principles() {
 
   return (
     <div className="animate-in fade-in duration-500">
-      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-xl pb-4 pt-6 px-6 border-b border-white/5 space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight">Principles</h1>
+      <div className="sticky top-0 z-40 bg-background/95 backdrop-blur-xl pb-4 pt-6 px-6 lg:px-12 border-b border-white/5 space-y-4">
+        <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">Principles</h1>
         
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
@@ -53,24 +53,26 @@ export default function Principles() {
         </div>
       </div>
 
-      <div className="p-6 space-y-4">
-        {filteredPrinciples.map((p) => (
-          <Link key={p.id} href={`/principles/${p.id}`}>
-            <div className="group bg-card hover:bg-card/80 transition-colors border border-white/5 rounded-xl p-4 cursor-pointer active:scale-[0.98]">
-              <div className="flex justify-between items-start mb-2">
-                <span className="font-mono text-xs text-primary font-medium px-1.5 py-0.5 bg-primary/10 rounded">{p.id}</span>
-                <ChevronRight className="text-muted-foreground/50 w-4 h-4 group-hover:text-primary transition-colors" />
+      <div className="p-6 lg:p-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {filteredPrinciples.map((p) => (
+            <Link key={p.id} href={`/principles/${p.id}`}>
+              <div className="group bg-card hover:bg-card/80 transition-colors border border-white/5 rounded-xl p-4 cursor-pointer active:scale-[0.98] h-full flex flex-col">
+                <div className="flex justify-between items-start mb-2">
+                  <span className="font-mono text-xs text-primary font-medium px-1.5 py-0.5 bg-primary/10 rounded">{p.id}</span>
+                  <ChevronRight className="text-muted-foreground/50 w-4 h-4 group-hover:text-primary transition-colors" />
+                </div>
+                <h3 className="font-semibold text-foreground mb-1">{p.name}</h3>
+                <p className="text-xs text-muted-foreground mb-3">{p.category}</p>
+                <p className="text-sm text-muted-foreground/80 line-clamp-2 leading-relaxed flex-1">
+                  {p.description}
+                </p>
               </div>
-              <h3 className="font-semibold text-foreground mb-1">{p.name}</h3>
-              <p className="text-xs text-muted-foreground mb-3">{p.category}</p>
-              <p className="text-sm text-muted-foreground/80 line-clamp-2 leading-relaxed">
-                {p.description}
-              </p>
-            </div>
-          </Link>
-        ))}
+            </Link>
+          ))}
+        </div>
         {filteredPrinciples.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground">
+          <div className="text-center py-12 text-muted-foreground col-span-full">
             No principles found matching your criteria.
           </div>
         )}

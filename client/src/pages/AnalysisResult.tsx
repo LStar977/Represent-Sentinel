@@ -45,7 +45,7 @@ export default function AnalysisResultPage() {
         <div className="w-9" /> {/* Spacer for balance */}
       </div>
 
-      <div className="px-6 py-6 space-y-8">
+      <div className="px-6 lg:px-12 py-6 lg:py-12 space-y-8 max-w-6xl mx-auto">
         {/* Summary Card */}
         <div className="bg-card rounded-2xl p-6 border border-white/5 shadow-2xl shadow-black/50">
           <div className="flex items-center justify-between mb-4">
@@ -64,49 +64,52 @@ export default function AnalysisResultPage() {
           </p>
         </div>
 
-        {/* Category Scores */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Category Assessment</h3>
+        {/* Two Column Grid on Desktop */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Category Scores */}
           <div className="space-y-4">
-            {currentAnalysis.categoryScores.map((cat) => (
-              <div key={cat.category} className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-foreground font-medium">{cat.category}</span>
-                  <span className="font-mono text-primary">{cat.score}/100</span>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Category Assessment</h3>
+            <div className="space-y-4">
+              {currentAnalysis.categoryScores.map((cat) => (
+                <div key={cat.category} className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-foreground font-medium">{cat.category}</span>
+                    <span className="font-mono text-primary">{cat.score}/100</span>
+                  </div>
+                  <Progress value={cat.score} className="h-2 bg-muted" />
                 </div>
-                <Progress value={cat.score} className="h-2 bg-muted" />
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
 
-        {/* Flagged Principles */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Key Findings</h3>
-          <div className="space-y-3">
-            {currentAnalysis.flaggedPrinciples.map((flag) => (
-              <div key={flag.principleId} className="bg-card/50 rounded-xl p-4 border border-white/5">
-                <div className="flex items-start gap-3">
-                  <div className="mt-1">
-                    {flag.status === 'Violated' ? <AlertTriangle className="text-red-500 w-5 h-5" /> :
-                     flag.status === 'Partially Violated' ? <Info className="text-amber-500 w-5 h-5" /> :
-                     <CheckCircle className="text-green-500 w-5 h-5" />}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-mono text-muted-foreground">{flag.principleId}</span>
-                      <span className={cn(
-                        "text-xs font-bold uppercase",
-                        flag.status === 'Violated' ? "text-red-500" :
-                        flag.status === 'Partially Violated' ? "text-amber-500" : "text-green-500"
-                      )}>{flag.status}</span>
+          {/* Flagged Principles */}
+          <div className="space-y-4">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Key Findings</h3>
+            <div className="space-y-3">
+              {currentAnalysis.flaggedPrinciples.map((flag) => (
+                <div key={flag.principleId} className="bg-card/50 rounded-xl p-4 border border-white/5">
+                  <div className="flex items-start gap-3">
+                    <div className="mt-1">
+                      {flag.status === 'Violated' ? <AlertTriangle className="text-red-500 w-5 h-5" /> :
+                       flag.status === 'Partially Violated' ? <Info className="text-amber-500 w-5 h-5" /> :
+                       <CheckCircle className="text-green-500 w-5 h-5" />}
                     </div>
-                    <h4 className="font-semibold text-foreground text-sm mb-1">{flag.name}</h4>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{flag.explanation}</p>
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-xs font-mono text-muted-foreground">{flag.principleId}</span>
+                        <span className={cn(
+                          "text-xs font-bold uppercase",
+                          flag.status === 'Violated' ? "text-red-500" :
+                          flag.status === 'Partially Violated' ? "text-amber-500" : "text-green-500"
+                        )}>{flag.status}</span>
+                      </div>
+                      <h4 className="font-semibold text-foreground text-sm mb-1">{flag.name}</h4>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{flag.explanation}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
 

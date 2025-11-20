@@ -38,17 +38,17 @@ export default function Analyze() {
   };
 
   return (
-    <div className="px-6 py-6 space-y-8 animate-in fade-in duration-500">
+    <div className="px-6 lg:px-12 py-6 lg:py-12 space-y-8 animate-in fade-in duration-500 max-w-4xl mx-auto">
       <header className="space-y-2">
-        <div className="flex items-center gap-3 mb-4">
+        <div className="flex items-center gap-3 mb-4 lg:hidden">
           <img src={logo} alt="Represent Logo" className="w-10 h-10 rounded-full border border-primary/20" />
           <h1 className="text-2xl font-bold tracking-tight">Sentinel</h1>
         </div>
-        <h2 className="text-3xl font-semibold text-foreground">New Analysis</h2>
-        <p className="text-muted-foreground">Evaluate governance text against core principles.</p>
+        <h2 className="text-3xl lg:text-4xl font-semibold text-foreground">New Analysis</h2>
+        <p className="text-muted-foreground lg:text-lg">Evaluate governance text against core principles.</p>
       </header>
 
-      <div className="space-y-6">
+      <div className="space-y-6 lg:space-y-8">
         <div className="space-y-2">
           <Label className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Issue Type</Label>
           <Select value={issueType} onValueChange={(v) => setIssueType(v as IssueType)}>
