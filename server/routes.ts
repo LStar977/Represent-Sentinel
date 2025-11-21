@@ -94,10 +94,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/cases", async (req, res) => {
+  app.get("/api/cases", isAuthenticated, async (req: any, res) => {
     try {
-      const allCases = await storage.getAllCases();
-      res.json(allCases);
+      const userId = req.user.claims.sub;
+      const userCases = await storage.getCasesByUserId(userId);
+      res.json(userCases);
     } catch (error) {
       console.error("Error fetching cases:", error);
       res.status(500).json({ error: "Failed to fetch cases" });
@@ -117,10 +118,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/cases", async (req, res) => {
+  app.post("/api/cases", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       const validatedData = insertCaseSchema.parse(req.body);
-      const newCase = await storage.createCase(validatedData);
+      const caseDataWithUserId = { ...validatedData, userId };
+      const newCase = await storage.createCase(caseDataWithUserId as InsertCase);
       res.status(201).json(newCase);
     } catch (error) {
       console.error("Error creating case:", error);

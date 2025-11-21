@@ -47,6 +47,7 @@ export const paymentSettings = pgTable("payment_settings", {
 export const cases = pgTable("cases", {
   id: serial("id").primaryKey(),
   caseId: text("case_id").notNull().unique(),
+  userId: text("user_id").notNull(),
   title: text("title").notNull(),
   issueType: text("issue_type").notNull(),
   tags: text("tags").array().notNull().default(sql`ARRAY[]::text[]`),

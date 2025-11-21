@@ -1,6 +1,6 @@
 import { type User, type UpsertUser, type Case, type InsertCase, cases, users, paymentSettings } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -12,7 +12,7 @@ export interface IStorage {
   getPaymentSettings(): Promise<any>;
   updatePaymentSettings(paymentsEnabled: boolean, monthlyPrice: string, analysisLimit: number, oneTimePrice?: string, oneTimeAnalysisCount?: number): Promise<any>;
   
-  getAllCases(): Promise<Case[]>;
+  getCasesByUserId(userId: string): Promise<Case[]>;
   getCaseByCaseId(caseId: string): Promise<Case | undefined>;
   createCase(caseData: InsertCase): Promise<Case>;
   deleteCase(caseId: string): Promise<boolean>;
@@ -127,8 +127,8 @@ export class DbStorage implements IStorage {
     }
   }
 
-  async getAllCases(): Promise<Case[]> {
-    const result = await db.select().from(cases).orderBy(desc(cases.createdAt));
+  async getCasesByUserId(userId: string): Promise<Case[]> {
+    const result = await db.select().from(cases).where(eq(cases.userId, userId)).orderBy(desc(cases.createdAt));
     return result;
   }
 
