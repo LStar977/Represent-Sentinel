@@ -79,6 +79,28 @@ export default function SettingsPage() {
     setTimeout(() => setProfileSaved(false), 2000);
   };
 
+  const handleManageSubscription = async () => {
+    try {
+      const response = await fetch('/api/create-portal-session', { method: 'POST' });
+      if (response.ok) {
+        const { url } = await response.json();
+        window.location.href = url;
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to open subscription management",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to manage subscription",
+        variant: "destructive",
+      });
+    }
+  };
+
   // Display a subset of categories for the mock settings to avoid clutter
   const categoriesToDisplay = MOCK_CATEGORIES.slice(0, 5);
 
@@ -113,6 +135,16 @@ export default function SettingsPage() {
                 <p className="text-xs text-muted-foreground">
                   Purchase a subscription to access governance analysis.
                 </p>
+              )}
+              {subscriptionInfo.isPaid && subscriptionInfo.hasSubscription && (
+                <Button 
+                  onClick={handleManageSubscription}
+                  variant="outline"
+                  className="w-full mt-4"
+                  data-testid="button-manage-subscription"
+                >
+                  Manage Subscription
+                </Button>
               )}
             </div>
           </section>
