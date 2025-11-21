@@ -1,7 +1,7 @@
 import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertCaseSchema } from "@shared/schema";
+import { insertCaseSchema, type InsertCase } from "@shared/schema";
 import { analyzeGovernanceText } from "./lib/analysis";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import Stripe from "stripe";
@@ -485,7 +485,7 @@ async function handleStripeWebhookEvent(event: Stripe.Event) {
 
       case 'invoice.payment_succeeded': {
         const invoice = event.data.object as Stripe.Invoice;
-        if (invoice.subscription && invoice.metadata?.userId) {
+        if (invoice.subscription_id && invoice.metadata?.userId) {
           await storage.setUserPaid(invoice.metadata.userId, true);
           console.log(`User ${invoice.metadata.userId} payment succeeded`);
         }
