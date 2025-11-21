@@ -3,10 +3,10 @@ import { Link } from 'wouter';
 import { FileText, Clock, ChevronRight, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
-import { cn } from '@/lib/utils';
+import { cn, formatVerdict } from '@/lib/utils';
 
 export default function Cases() {
-  const { cases, deleteCase } = useSentinel();
+  const { cases, deleteCase, settings } = useSentinel();
 
   const handleDelete = async (e: React.MouseEvent, caseId: string, title: string) => {
     e.preventDefault();
@@ -53,7 +53,7 @@ export default function Cases() {
                           c.overallVerdict === 'At Risk' ? "text-amber-500 border-amber-500/20 bg-amber-500/10" :
                           "text-red-500 border-red-500/20 bg-red-500/10"
                         )} data-testid={`text-verdict-${c.id}`}>
-                          {c.overallVerdict}
+                          {formatVerdict(c.overallVerdict, settings.showSimplifiedVerdicts)}
                         </span>
                         <span className="text-xs text-muted-foreground truncate">{c.issueType}</span>
                       </div>

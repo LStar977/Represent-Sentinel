@@ -3,11 +3,11 @@ import { useRoute, Link } from 'wouter';
 import { ArrowLeft, Download, AlertTriangle, CheckCircle, Info, Clock, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { cn } from '@/lib/utils';
+import { cn, formatVerdict } from '@/lib/utils';
 import { format } from 'date-fns';
 
 export default function CaseDetail() {
-  const { cases } = useSentinel();
+  const { cases, settings } = useSentinel();
   const [, params] = useRoute('/cases/:id');
   const caseItem = cases.find(c => c.id === params?.id);
 
@@ -71,7 +71,7 @@ export default function CaseDetail() {
               analysis.overallVerdict === 'At Risk' ? "bg-amber-500/10 text-amber-500 border-amber-500/20" :
               "bg-red-500/10 text-red-500 border-red-500/20"
             )}>
-              {analysis.overallVerdict}
+              {formatVerdict(analysis.overallVerdict, settings.showSimplifiedVerdicts)}
             </div>
           </div>
           <p className="text-muted-foreground leading-relaxed">

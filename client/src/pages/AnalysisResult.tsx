@@ -3,12 +3,12 @@ import { useLocation } from 'wouter';
 import { ArrowLeft, Save, Share2, AlertTriangle, CheckCircle, Info, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { cn } from '@/lib/utils';
+import { cn, formatVerdict } from '@/lib/utils';
 import { useEffect } from 'react';
 import { AnalysisResult, IssueType } from '@/lib/types';
 
 export default function AnalysisResultPage() {
-  const { currentAnalysis, saveCase, draftAnalysis } = useSentinel();
+  const { currentAnalysis, saveCase, draftAnalysis, settings } = useSentinel();
   const [location, setLocation] = useLocation();
 
   // If accessed directly without analysis, go back
@@ -56,7 +56,7 @@ export default function AnalysisResultPage() {
               currentAnalysis.overallVerdict === 'At Risk' ? "bg-amber-500/10 text-amber-500 border-amber-500/20" :
               "bg-red-500/10 text-red-500 border-red-500/20"
             )} data-testid="text-verdict">
-              {currentAnalysis.overallVerdict}
+              {formatVerdict(currentAnalysis.overallVerdict, settings.showSimplifiedVerdicts)}
             </div>
           </div>
           <p className="text-muted-foreground lg:text-lg leading-relaxed" data-testid="text-summary">
