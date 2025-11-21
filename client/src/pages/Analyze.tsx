@@ -40,6 +40,9 @@ export default function Analyze() {
       }
     };
     fetchPaymentSettings();
+    // Refetch payment settings every 5 seconds to stay in sync with admin changes
+    const interval = setInterval(fetchPaymentSettings, 5000);
+    return () => clearInterval(interval);
   }, []);
 
   const handleAnalyze = async () => {

@@ -149,8 +149,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     issueType: z.string(),
   });
 
-  app.post("/api/analyze", async (req, res) => {
+  app.post("/api/analyze", isAuthenticated, async (req: any, res) => {
     try {
+      // Check if payment is required
+      const settings = await storage.getPaymentSettings();
+      if (settings?.paymentsEnabled === "true") {
+        const userId = req.user.claims.sub;
+        const user = await storage.getUser(userId);
+        if (!user || user.isPaid !== "true") {
+          return res.status(402).json({ error: "Payment required to access this feature" });
+        }
+      }
+
       const validatedData = analyzeRequestSchema.parse(req.body);
       const analysis = await analyzeGovernanceText(validatedData);
       res.json(analysis);
