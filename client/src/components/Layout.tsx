@@ -1,5 +1,5 @@
 import { useLocation, Link } from "wouter";
-import { Search, BookOpen, FileText, Settings, Shield, LogOut, User } from "lucide-react";
+import { Search, BookOpen, FileText, Settings, Shield, LogOut, User, Sliders } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 import { useAuth } from "@/hooks/useAuth";
@@ -15,6 +15,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { name: "My Framework", icon: Shield, path: "/my-principles" },
     { name: "Cases", icon: FileText, path: "/cases" },
     { name: "Settings", icon: Settings, path: "/settings" },
+    ...(user?.isAdmin === 'true' ? [{ name: "Admin", icon: Sliders, path: "/admin" }] : []),
   ];
 
   return (
