@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertCaseSchema } from "@shared/schema";
@@ -14,7 +14,42 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
   apiVersion: "2023-10-16",
 });
 
+// Helper to get raw body for webhook signature verification
+export function getRawBody(req: Request): string {
+  if (typeof (req as any).rawBody === 'string') {
+    return (req as any).rawBody;
+  }
+  return (req as any).body;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Stripe Webhook endpoint (must be before body parser middleware)
+  app.post('/api/webhook/stripe', (req: any, res) => {
+    try {
+      if (!process.env.STRIPE_WEBHOOK_SECRET) {
+        console.warn('STRIPE_WEBHOOK_SECRET not configured. Webhooks will not be verified.');
+        // For development, still process the webhook if signature verification fails
+        const event = req.body as Stripe.Event;
+        handleStripeWebhookEvent(event);
+        return res.json({ received: true });
+      }
+
+      const sig = req.headers['stripe-signature'];
+      const event = stripe.webhooks.constructEvent(
+        getRawBody(req),
+        sig as string,
+        process.env.STRIPE_WEBHOOK_SECRET
+      );
+
+      // Process webhook event
+      handleStripeWebhookEvent(event);
+      res.json({ received: true });
+    } catch (error: any) {
+      console.error('Webhook error:', error.message);
+      res.status(400).send(`Webhook Error: ${error.message}`);
+    }
+  });
+
   // Setup authentication
   await setupAuth(app);
 
@@ -310,4 +345,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
 
   return httpServer;
+}
+
+// Webhook event handler
+async function handleStripeWebhookEvent(event: Stripe.Event) {
+  try {
+    switch (event.type) {
+      case 'checkout.session.completed': {
+        const session = event.data.object as Stripe.Checkout.Session;
+        if (session.metadata?.userId) {
+          await storage.setUserPaid(session.metadata.userId, true);
+          console.log(`User ${session.metadata.userId} marked as paid (checkout)`);
+        }
+        break;
+      }
+      
+      case 'customer.subscription.updated': {
+        const subscription = event.data.object as Stripe.Subscription;
+        if (subscription.metadata?.userId && subscription.status === 'active') {
+          await storage.setUserPaid(subscription.metadata.userId, true);
+          console.log(`User ${subscription.metadata.userId} marked as paid (subscription)`);
+        }
+        break;
+      }
+
+      case 'invoice.payment_succeeded': {
+        const invoice = event.data.object as Stripe.Invoice;
+        if (invoice.subscription && invoice.metadata?.userId) {
+          await storage.setUserPaid(invoice.metadata.userId, true);
+          console.log(`User ${invoice.metadata.userId} payment succeeded`);
+        }
+        break;
+      }
+
+      default:
+        // Ignore other events
+        break;
+    }
+  } catch (error: any) {
+    console.error('Error processing webhook event:', error.message);
+  }
 }
