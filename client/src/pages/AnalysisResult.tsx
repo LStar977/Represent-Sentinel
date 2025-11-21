@@ -68,15 +68,26 @@ export default function AnalysisResultPage() {
         <div className="space-y-4">
           <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Category Assessment</h3>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {currentAnalysis.categoryScores.map((cat) => (
-              <div key={cat.category} className="space-y-2 bg-card/30 p-4 rounded-xl border border-white/5">
-                <div className="flex justify-between text-sm">
-                  <span className="text-foreground font-medium">{cat.category}</span>
-                  <span className="font-mono text-primary" data-testid={`text-score-${cat.category.toLowerCase().replace(/\s+/g, '-')}`}>{cat.score}/100</span>
+            {currentAnalysis.categoryScores.map((cat) => {
+              const isPass = cat.score >= 50;
+              return (
+                <div key={cat.category} className="space-y-2 bg-card/30 p-4 rounded-xl border border-white/5">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-foreground font-medium">{cat.category}</span>
+                    {settings.showSimplifiedVerdicts ? (
+                      <span className={`text-xs font-bold uppercase px-2 py-1 rounded ${isPass ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`} data-testid={`text-score-${cat.category.toLowerCase().replace(/\s+/g, '-')}`}>
+                        {isPass ? 'Pass' : 'Fail'}
+                      </span>
+                    ) : (
+                      <span className="font-mono text-primary" data-testid={`text-score-${cat.category.toLowerCase().replace(/\s+/g, '-')}`}>{cat.score}/100</span>
+                    )}
+                  </div>
+                  {!settings.showSimplifiedVerdicts && (
+                    <Progress value={cat.score} className="h-2 bg-muted" />
+                  )}
                 </div>
-                <Progress value={cat.score} className="h-2 bg-muted" />
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
