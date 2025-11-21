@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { SentinelProvider } from "./lib/store";
 import { Layout } from "./components/Layout";
 import { useAuth } from "./hooks/useAuth";
+import logo from "@/assets/logo-sentinel.png";
 
 import Analyze from "@/pages/Analyze";
 import AnalysisResultPage from "@/pages/AnalysisResult";
@@ -27,16 +28,35 @@ function Router() {
 
   if (!isAuthenticated) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-background gap-6">
-        <div className="text-center space-y-4">
-          <h1 className="text-3xl font-bold">Sentinel</h1>
-          <p className="text-muted-foreground max-w-md">
+      <div className="flex flex-col items-center justify-center h-screen bg-background gap-8">
+        {/* Animated Logo */}
+        <div className="animate-in fade-in zoom-in duration-700 ease-out">
+          <img 
+            src={logo} 
+            alt="Sentinel Logo" 
+            className="w-32 h-32 drop-shadow-lg hover:scale-105 transition-transform duration-300"
+            data-testid="img-login-logo"
+          />
+        </div>
+        
+        {/* Text Content */}
+        <div className="text-center space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-200">
+          <h1 className="text-4xl font-bold tracking-tight">Sentinel</h1>
+          <p className="text-muted-foreground max-w-md text-lg">
             Evaluate governance documents against the principles of proper human governance
           </p>
         </div>
-        <a href="/api/login" className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90">
-          Sign In
-        </a>
+        
+        {/* Sign In Button */}
+        <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
+          <a 
+            href="/api/login" 
+            className="px-8 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-semibold transition-all hover:shadow-lg hover:scale-105"
+            data-testid="button-sign-in-login"
+          >
+            Sign In
+          </a>
+        </div>
       </div>
     );
   }
