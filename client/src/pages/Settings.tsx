@@ -4,11 +4,13 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
-import { Settings as SettingsIcon, User, Globe, CreditCard } from 'lucide-react';
+import { Settings as SettingsIcon, User, Globe, CreditCard, Check } from 'lucide-react';
 import { MOCK_CATEGORIES } from '@/lib/data';
 import logo from '@/assets/logo.png';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
 
 interface SubscriptionInfo {
   isPaid: boolean;
@@ -20,7 +22,11 @@ interface SubscriptionInfo {
 
 export default function SettingsPage() {
   const { settings, updateSettings } = useSentinel();
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [subscriptionInfo, setSubscriptionInfo] = useState<SubscriptionInfo | null>(null);
+  const [localWeights, setLocalWeights] = useState<Record<string, number>>(settings.categoryWeights || {});
+  const [isSaved, setIsSaved] = useState(false);
 
   useEffect(() => {
     const fetchSubscriptionInfo = async () => {
@@ -35,6 +41,23 @@ export default function SettingsPage() {
     };
     fetchSubscriptionInfo();
   }, []);
+
+  // Initialize organization name with user email on mount
+  useEffect(() => {
+    if (user && user.email && !settings.organizationName) {
+      updateSettings({ organizationName: user.email });
+    }
+  }, [user]);
+
+  const handleSaveSettings = () => {
+    updateSettings({ categoryWeights: localWeights });
+    setIsSaved(true);
+    toast({
+      title: "Settings Saved",
+      description: "Your settings have been updated successfully.",
+    });
+    setTimeout(() => setIsSaved(false), 2000);
+  };
 
   // Display a subset of categories for the mock settings to avoid clutter
   const categoriesToDisplay = MOCK_CATEGORIES.slice(0, 5);
@@ -118,18 +141,39 @@ export default function SettingsPage() {
             <h3 className="text-xs font-bold uppercase tracking-wider">Engine Weights</h3>
           </div>
           <div className="p-4 bg-card/50 rounded-xl border border-white/5 space-y-6">
-            {categoriesToDisplay.map((label, i) => (
+            {categoriesToDisplay.map((label) => (
               <div key={label} className="space-y-2">
                 <div className="flex justify-between text-xs text-muted-foreground">
                   <span className="truncate max-w-[200px]">{label}</span>
-                  <span className="font-mono text-primary">{(0.9).toFixed(2)}</span>
+                  <span className="font-mono text-primary">{((localWeights[label] || 0.9) * 100).toFixed(0)}%</span>
                 </div>
-                <Slider defaultValue={[90]} max={100} step={1} className="py-1" />
+                <Slider 
+                  value={[(localWeights[label] || 0.9) * 100]} 
+                  max={100} 
+                  step={1} 
+                  className="py-1"
+                  onValueChange={(val) => setLocalWeights(prev => ({ ...prev, [label]: val[0] / 100 }))}
+                  data-testid={`slider-weight-${label}`}
+                />
               </div>
             ))}
             <p className="text-[10px] text-muted-foreground/50 italic pt-2">
               * Weights adjust the sensitivity of the analysis engine.
             </p>
+            <Button 
+              onClick={handleSaveSettings}
+              className="w-full mt-4"
+              data-testid="button-save-weights"
+            >
+              {isSaved ? (
+                <span className="flex items-center gap-2">
+                  <Check className="w-4 h-4" />
+                  Saved
+                </span>
+              ) : (
+                'Save Engine Weights'
+              )}
+            </Button>
           </div>
         </section>
 

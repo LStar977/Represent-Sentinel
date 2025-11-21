@@ -41,7 +41,6 @@ export function SentinelProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [currentAnalysis, setCurrentAnalysis] = useState<AnalysisResult | null>(null);
   const [draftAnalysis, setDraftAnalysis] = useState<any>(null);
-  const [userEmail, setUserEmail] = useState<string>('');
 
   // Initialize default weights
   const defaultWeights = MOCK_CATEGORIES.reduce((acc, cat) => {
@@ -50,7 +49,7 @@ export function SentinelProvider({ children }: { children: ReactNode }) {
   }, {} as Record<string, number>);
 
   const [settings, setSettings] = useState<AppSettings>({
-    organizationName: userEmail || 'Represent Labs',
+    organizationName: 'Represent Labs',
     defaultJurisdiction: 'United States',
     showDetailedBreakdown: true,
     showSimplifiedVerdicts: false,
@@ -130,7 +129,13 @@ export function SentinelProvider({ children }: { children: ReactNode }) {
       const response = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, text, issueType }),
+        body: JSON.stringify({ 
+          title, 
+          text, 
+          issueType, 
+          weights: settings.categoryWeights,
+          jurisdiction: settings.defaultJurisdiction,
+        }),
       });
       
       if (!response.ok) {
