@@ -207,7 +207,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       await storage.setUserPaid(userId, true);
-      res.json({ sessionId: session.id });
+      res.json({ url: session.url, sessionId: session.id });
     } catch (error: any) {
       console.error("Error creating one-time checkout:", error);
       res.status(400).json({ error: error.message });
