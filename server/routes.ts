@@ -43,6 +43,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Claim admin status (only if no admin exists yet)
+  app.post("/api/claim-admin", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const hasAdmin = await storage.hasAdmin();
+      
+      if (hasAdmin) {
+        return res.status(403).json({ message: "An admin already exists" });
+      }
+
+      const user = await storage.setUserAsAdmin(userId);
+      res.json({ message: "You are now the admin", user });
+    } catch (error) {
+      console.error("Error claiming admin:", error);
+      res.status(500).json({ message: "Failed to claim admin status" });
+    }
+  });
+
   app.get("/api/cases", async (req, res) => {
     try {
       const allCases = await storage.getAllCases();

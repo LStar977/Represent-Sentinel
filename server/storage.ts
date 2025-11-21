@@ -66,6 +66,20 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
+  async hasAdmin(): Promise<boolean> {
+    const result = await db.select().from(users).where(eq(users.isAdmin, "true")).limit(1);
+    return result.length > 0;
+  }
+
+  async setUserAsAdmin(userId: string): Promise<User | undefined> {
+    const result = await db
+      .update(users)
+      .set({ isAdmin: "true", updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return result[0];
+  }
+
   async getPaymentSettings(): Promise<any> {
     const result = await db.select().from(paymentSettings).limit(1);
     return result[0] || null;
