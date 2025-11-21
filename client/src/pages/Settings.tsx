@@ -4,12 +4,37 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
-import { Settings as SettingsIcon, User, Globe } from 'lucide-react';
+import { Settings as SettingsIcon, User, Globe, CreditCard } from 'lucide-react';
 import { MOCK_CATEGORIES } from '@/lib/data';
 import logo from '@/assets/logo.png';
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+
+interface SubscriptionInfo {
+  isPaid: boolean;
+  hasSubscription: boolean;
+  monthlyPrice?: string;
+  analysisLimit?: number;
+  oneTimeAnalysisCount?: number;
+}
 
 export default function SettingsPage() {
   const { settings, updateSettings } = useSentinel();
+  const [subscriptionInfo, setSubscriptionInfo] = useState<SubscriptionInfo | null>(null);
+
+  useEffect(() => {
+    const fetchSubscriptionInfo = async () => {
+      try {
+        const response = await fetch('/api/subscription-info');
+        if (response.ok) {
+          setSubscriptionInfo(await response.json());
+        }
+      } catch (error) {
+        console.error('Error fetching subscription info:', error);
+      }
+    };
+    fetchSubscriptionInfo();
+  }, []);
 
   // Display a subset of categories for the mock settings to avoid clutter
   const categoriesToDisplay = MOCK_CATEGORIES.slice(0, 5);
@@ -21,6 +46,35 @@ export default function SettingsPage() {
       </div>
 
       <div className="p-6 lg:px-12 space-y-8 max-w-4xl lg:mx-auto">
+        {/* Subscription */}
+        {subscriptionInfo && (
+          <section className="space-y-4">
+            <div className="flex items-center gap-2 text-primary mb-2">
+              <CreditCard className="w-4 h-4" />
+              <h3 className="text-xs font-bold uppercase tracking-wider">Subscription</h3>
+            </div>
+            <div className="border border-primary/30 rounded-lg p-4 bg-primary/5 space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-muted-foreground">Status</span>
+                <span className={`text-sm font-semibold ${subscriptionInfo.isPaid ? 'text-green-500' : 'text-muted-foreground'}`} data-testid="text-subscription-status">
+                  {subscriptionInfo.isPaid ? 'Active' : 'Inactive'}
+                </span>
+              </div>
+              {subscriptionInfo.hasSubscription && (
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">Plan Type</span>
+                  <span className="text-sm font-semibold" data-testid="text-subscription-type">Monthly - ${subscriptionInfo.monthlyPrice}/month</span>
+                </div>
+              )}
+              {!subscriptionInfo.isPaid && (
+                <p className="text-xs text-muted-foreground">
+                  Purchase a subscription to access governance analysis.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
         {/* Organization */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 text-primary mb-2">

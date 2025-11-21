@@ -204,13 +204,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }],
         success_url: `${req.get('origin')}/`,
         cancel_url: `${req.get('origin')}/`,
+        metadata: {
+          userId,
+          type: 'one-time',
+        },
       });
 
-      await storage.setUserPaid(userId, true);
       res.json({ url: session.url, sessionId: session.id });
     } catch (error: any) {
       console.error("Error creating one-time checkout:", error);
       res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Get subscription info for user
+  app.get('/api/subscription-info', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      const settings = await storage.getPaymentSettings();
+      
+      res.json({
+        isPaid: user.isPaid === 'true',
+        hasSubscription: !!user.stripeSubscriptionId,
+        subscriptionId: user.stripeSubscriptionId,
+        monthlyPrice: settings?.monthlyPrice,
+        analysisLimit: settings?.analysisLimit,
+        oneTimeAnalysisCount: settings?.oneTimeAnalysisCount,
+      });
+    } catch (error) {
+      console.error("Error fetching subscription info:", error);
+      res.status(500).json({ error: "Failed to fetch subscription info" });
     }
   });
 
@@ -263,10 +289,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }],
         payment_behavior: 'default_incomplete',
         expand: ['latest_invoice.payment_intent'],
+        metadata: {
+          userId,
+          type: 'subscription',
+        },
       });
 
       await storage.updateUserStripeInfo(userId, stripeCustomerId, subscription.id);
-      await storage.setUserPaid(userId, true);
 
       res.json({
         subscriptionId: subscription.id,
