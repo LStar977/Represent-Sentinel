@@ -42,7 +42,7 @@ function Router() {
         {/* Text Content */}
         <div className="text-center space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-200">
           <h1 className="text-4xl font-bold tracking-tight">
-            <span className="text-yellow-400">Represent</span> Sentinel
+            <span className="text-primary">Represent</span> Sentinel
           </h1>
           <p className="text-muted-foreground max-w-md text-lg">
             Evaluate governance documents against the principles of proper human governance
