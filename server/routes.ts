@@ -11,7 +11,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2024-04-10",
 });
 
 // Helper to get raw body for webhook signature verification
@@ -214,9 +214,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let stripeCustomerId = user.stripeCustomerId;
       if (!stripeCustomerId) {
         const customer = await stripe.customers.create({
-          email: user.email,
-          name: user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.email,
-        });
+          email: user.email || undefined,
+          name: user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : (user.email || 'User'),
+        } as any);
         stripeCustomerId = customer.id;
         await storage.updateUserStripeInfo(userId, stripeCustomerId, user.stripeSubscriptionId || '');
       }
@@ -231,10 +231,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             currency: 'usd',
             product_data: {
               name: `Sentinel - ${settings.oneTimeAnalysisCount} Analyses`,
-              description: `One-time purchase for ${settings.oneTimeAnalysisCount} governance text analyses`,
             },
             unit_amount: amount,
-          },
+          } as any,
           quantity: 1,
         }],
         success_url: `${req.get('origin')}/`,
@@ -290,9 +289,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let stripeCustomerId = user.stripeCustomerId;
       if (!stripeCustomerId) {
         const customer = await stripe.customers.create({
-          email: user.email,
-          name: user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.email,
-        });
+          email: user.email || undefined,
+          name: user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : (user.email || 'User'),
+        } as any);
         stripeCustomerId = customer.id;
       }
 
@@ -320,7 +319,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             recurring: {
               interval: 'month',
             },
-          },
+          } as any,
         }],
         payment_behavior: 'default_incomplete',
         expand: ['latest_invoice.payment_intent'],
@@ -371,7 +370,7 @@ async function handleStripeWebhookEvent(event: Stripe.Event) {
 
       case 'invoice.payment_succeeded': {
         const invoice = event.data.object as Stripe.Invoice;
-        if (invoice.subscription && invoice.metadata?.userId) {
+        if (invoice.subscription_id && invoice.metadata?.userId) {
           await storage.setUserPaid(invoice.metadata.userId, true);
           console.log(`User ${invoice.metadata.userId} payment succeeded`);
         }
