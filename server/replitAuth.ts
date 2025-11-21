@@ -50,12 +50,16 @@ function updateUserSession(
 }
 
 async function upsertUser(claims: any) {
+  // All 155 principles selected by default
+  const allPrinciples = Array.from({ length: 155 }, (_, i) => `P-${String(i + 1).padStart(3, '0')}`);
+  
   await storage.upsertUser({
     id: claims["sub"],
     email: claims["email"],
     firstName: claims["first_name"],
     lastName: claims["last_name"],
     profileImageUrl: claims["profile_image_url"],
+    selectedPrinciples: allPrinciples,
   });
 }
 
