@@ -325,19 +325,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get or create a price for the monthly subscription
       const priceAmount = Math.round(parseFloat(settings.monthlyPrice) * 100);
       
+      // Create product first
+      const product = await stripe.products.create({
+        name: 'Sentinel - Monthly Subscription',
+        type: 'service',
+      });
+
+      // Create recurring price for the product
+      const price = await stripe.prices.create({
+        product: product.id,
+        currency: 'usd',
+        unit_amount: priceAmount,
+        recurring: {
+          interval: 'month',
+        },
+      } as any);
+
       const subscription = await stripe.subscriptions.create({
         customer: stripeCustomerId,
         items: [{
-          price_data: {
-            currency: 'usd',
-            product_data: {
-              name: 'Sentinel - Monthly Subscription',
-            },
-            unit_amount: priceAmount,
-            recurring: {
-              interval: 'month',
-            },
-          } as any,
+          price: price.id,
         }],
         payment_behavior: 'default_incomplete',
         expand: ['latest_invoice.payment_intent'],
