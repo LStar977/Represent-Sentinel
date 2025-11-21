@@ -232,18 +232,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const amount = Math.round(parseFloat(settings.oneTimePrice) * 100);
+      
+      // Create product first
+      const product = await stripe.products.create({
+        name: `Sentinel - ${settings.oneTimeAnalysisCount} Analyses`,
+        type: 'service',
+      });
+
+      // Create price for the product
+      const price = await stripe.prices.create({
+        product: product.id,
+        currency: 'usd',
+        unit_amount: amount,
+      } as any);
+
       const session = await stripe.checkout.sessions.create({
         customer: stripeCustomerId,
         payment_method_types: ['card'],
         mode: 'payment',
         line_items: [{
-          price_data: {
-            currency: 'usd',
-            product_data: {
-              name: `Sentinel - ${settings.oneTimeAnalysisCount} Analyses`,
-            },
-            unit_amount: amount,
-          } as any,
+          price: price.id,
           quantity: 1,
         }],
         success_url: `${req.get('origin')}/`,
