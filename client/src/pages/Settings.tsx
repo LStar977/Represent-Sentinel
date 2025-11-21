@@ -237,7 +237,10 @@ export default function SettingsPage() {
               <Switch 
                 id="simplified-verdict"
                 checked={settings.showSimplifiedVerdicts}
-                onCheckedChange={(c) => updateSettings({ showSimplifiedVerdicts: c })}
+                onCheckedChange={(c) => updateSettings({ 
+                  showSimplifiedVerdicts: c,
+                  ...(c && { showDetailedBreakdown: false })
+                })}
               />
             </div>
           </div>
