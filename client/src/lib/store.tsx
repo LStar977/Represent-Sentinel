@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { CaseSummary, AppSettings, AnalysisResult, IssueType } from './types';
-import { runMockAnalysis } from './data';
+import { runMockAnalysis, MOCK_CATEGORIES } from './data';
 import { useToast } from '@/hooks/use-toast';
 import { casesApi } from './api';
 import { Case } from '@shared/schema';
@@ -41,12 +41,20 @@ export function SentinelProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(false);
   const [currentAnalysis, setCurrentAnalysis] = useState<AnalysisResult | null>(null);
   const [draftAnalysis, setDraftAnalysis] = useState<any>(null);
+  const [userEmail, setUserEmail] = useState<string>('');
+
+  // Initialize default weights
+  const defaultWeights = MOCK_CATEGORIES.reduce((acc, cat) => {
+    acc[cat] = 0.9;
+    return acc;
+  }, {} as Record<string, number>);
 
   const [settings, setSettings] = useState<AppSettings>({
-    organizationName: 'Represent Labs',
+    organizationName: userEmail || 'Represent Labs',
     defaultJurisdiction: 'United States',
     showDetailedBreakdown: true,
     showSimplifiedVerdicts: false,
+    categoryWeights: defaultWeights,
   });
 
   const refreshCases = async () => {

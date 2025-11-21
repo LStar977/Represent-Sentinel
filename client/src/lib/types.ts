@@ -55,4 +55,5 @@ export type AppSettings = {
   defaultJurisdiction: string;
   showDetailedBreakdown: boolean;
   showSimplifiedVerdicts: boolean;
+  categoryWeights?: Record<string, number>;
 };
