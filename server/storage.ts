@@ -10,7 +10,7 @@ export interface IStorage {
   setUserPaid(userId: string, isPaid: boolean): Promise<User | undefined>;
   
   getPaymentSettings(): Promise<any>;
-  updatePaymentSettings(paymentsEnabled: boolean, monthlyPrice: string, analysisLimit: number): Promise<any>;
+  updatePaymentSettings(paymentsEnabled: boolean, monthlyPrice: string, analysisLimit: number, oneTimePrice?: string, oneTimeAnalysisCount?: number): Promise<any>;
   
   getAllCases(): Promise<Case[]>;
   getCaseByCaseId(caseId: string): Promise<Case | undefined>;
@@ -85,19 +85,28 @@ export class DbStorage implements IStorage {
     return result[0] || null;
   }
 
-  async updatePaymentSettings(paymentsEnabled: boolean, monthlyPrice: string, analysisLimit: number): Promise<any> {
+  async updatePaymentSettings(paymentsEnabled: boolean, monthlyPrice: string, analysisLimit: number, oneTimePrice?: string, oneTimeAnalysisCount?: number): Promise<any> {
     const existing = await this.getPaymentSettings();
+    const updateData: any = { 
+      paymentsEnabled: paymentsEnabled ? "true" : "false", 
+      monthlyPrice, 
+      analysisLimit, 
+      updatedAt: new Date() 
+    };
+    if (oneTimePrice !== undefined) updateData.oneTimePrice = oneTimePrice;
+    if (oneTimeAnalysisCount !== undefined) updateData.oneTimeAnalysisCount = oneTimeAnalysisCount;
+
     if (existing) {
       const result = await db
         .update(paymentSettings)
-        .set({ paymentsEnabled: paymentsEnabled ? "true" : "false", monthlyPrice, analysisLimit, updatedAt: new Date() })
+        .set(updateData)
         .where(eq(paymentSettings.id, existing.id))
         .returning();
       return result[0];
     } else {
       const result = await db
         .insert(paymentSettings)
-        .values({ paymentsEnabled: paymentsEnabled ? "true" : "false", monthlyPrice, analysisLimit })
+        .values({ paymentsEnabled: paymentsEnabled ? "true" : "false", monthlyPrice, analysisLimit, oneTimePrice, oneTimeAnalysisCount })
         .returning();
       return result[0];
     }

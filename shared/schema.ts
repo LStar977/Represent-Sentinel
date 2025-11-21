@@ -39,6 +39,8 @@ export const paymentSettings = pgTable("payment_settings", {
   paymentsEnabled: text("payments_enabled").default("false"),
   monthlyPrice: text("monthly_price").default("0"), // Stored as string to handle decimals
   analysisLimit: serial("analysis_limit").default(0), // 0 = unlimited
+  oneTimePrice: text("one_time_price").default("0"), // One-time payment price
+  oneTimeAnalysisCount: serial("one_time_analysis_count").default(100), // Number of analyses for one-time purchase
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
