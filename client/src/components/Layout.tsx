@@ -1,14 +1,18 @@
 import { useLocation, Link } from "wouter";
-import { Search, BookOpen, FileText, Settings, Shield } from "lucide-react";
+import { Search, BookOpen, FileText, Settings, Shield, LogOut, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "./ui/button";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const { user } = useAuth();
 
   const tabs = [
     { name: "Analyze", icon: Search, path: "/" },
     { name: "Principles", icon: BookOpen, path: "/principles" },
+    { name: "My Framework", icon: Shield, path: "/my-principles" },
     { name: "Cases", icon: FileText, path: "/cases" },
     { name: "Settings", icon: Settings, path: "/settings" },
   ];
@@ -77,6 +81,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <img src={logo} alt="Sentinel Logo" className="w-8 h-8 rounded-full border border-primary/20" data-testid="img-logo-header" />
               <h1 className="text-lg font-bold tracking-tight" data-testid="text-header-title">Sentinel</h1>
             </div>
+            {user && (
+              <div className="flex items-center gap-4">
+                <div className="text-right text-sm">
+                  <div className="font-medium">{user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.email}</div>
+                  <div className="text-xs text-muted-foreground">{user.email}</div>
+                </div>
+                <a href="/api/logout">
+                  <Button variant="ghost" size="icon" data-testid="button-logout">
+                    <LogOut size={18} />
+                  </Button>
+                </a>
+              </div>
+            )}
           </header>
 
           {/* Main Content Area - Scrollable */}
