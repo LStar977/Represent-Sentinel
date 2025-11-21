@@ -226,7 +226,10 @@ export default function SettingsPage() {
               <Switch 
                 id="detailed-breakdown"
                 checked={settings.showDetailedBreakdown}
-                onCheckedChange={(c) => updateSettings({ showDetailedBreakdown: c })}
+                onCheckedChange={(c) => updateSettings({ 
+                  showDetailedBreakdown: c,
+                  ...(c && { showSimplifiedVerdicts: false })
+                })}
               />
             </div>
             <div className="flex items-center justify-between">
