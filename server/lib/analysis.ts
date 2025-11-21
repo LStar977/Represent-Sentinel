@@ -90,6 +90,7 @@ export interface AnalysisRequest {
   title: string;
   text: string;
   issueType: string;
+  selectedPrinciples?: string[];
 }
 
 export interface AnalysisResult {
@@ -110,10 +111,14 @@ export interface AnalysisResult {
 export async function analyzeGovernanceText(
   request: AnalysisRequest
 ): Promise<AnalysisResult> {
+  const principlesNote = request.selectedPrinciples && request.selectedPrinciples.length > 0 
+    ? `\n\nFocus your analysis on these specific principles: ${request.selectedPrinciples.join(", ")}`
+    : "";
+
   const userPrompt = `Analyze the following ${request.issueType} titled "${request.title}" against the Foundations of Proper Human Governance:
 
 TEXT TO ANALYZE:
-${request.text}
+${request.text}${principlesNote}
 
 Provide a comprehensive governance analysis in JSON format.`;
 

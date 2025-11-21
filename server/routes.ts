@@ -3,9 +3,38 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertCaseSchema } from "@shared/schema";
 import { analyzeGovernanceText } from "./lib/analysis";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Setup authentication
+  await setupAuth(app);
+
+  // Auth user endpoint
+  app.get("/api/auth/user", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Update user's selected principles
+  app.post("/api/user/principles", isAuthenticated, async (req: any, res) => {
+    try {
+      const { principleIds } = z.object({ principleIds: z.array(z.string()) }).parse(req.body);
+      const userId = req.user.claims.sub;
+      const user = await storage.updateUserPrinciples(userId, principleIds);
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating principles:", error);
+      res.status(500).json({ message: "Failed to update principles" });
+    }
+  });
+
   app.get("/api/cases", async (req, res) => {
     try {
       const allCases = await storage.getAllCases();

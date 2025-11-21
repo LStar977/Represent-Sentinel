@@ -1,12 +1,11 @@
-import { type User, type InsertUser, type Case, type InsertCase, cases } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { type User, type UpsertUser, type Case, type InsertCase, cases, users } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  updateUserPrinciples(userId: string, principleIds: string[]): Promise<User | undefined>;
   
   getAllCases(): Promise<Case[]>;
   getCaseByCaseId(caseId: string): Promise<Case | undefined>;
@@ -16,15 +15,32 @@ export interface IStorage {
 
 export class DbStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return undefined;
+    const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    return result[0];
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return undefined;
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const result = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return result[0];
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    throw new Error("Not implemented");
+  async updateUserPrinciples(userId: string, principleIds: string[]): Promise<User | undefined> {
+    const result = await db
+      .update(users)
+      .set({ selectedPrinciples: principleIds, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return result[0];
   }
 
   async getAllCases(): Promise<Case[]> {
