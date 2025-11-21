@@ -1,4 +1,4 @@
-import { type User, type UpsertUser, type Case, type InsertCase, cases, users } from "@shared/schema";
+import { type User, type UpsertUser, type Case, type InsertCase, cases, users, paymentSettings } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
@@ -6,6 +6,11 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateUserPrinciples(userId: string, principleIds: string[]): Promise<User | undefined>;
+  updateUserStripeInfo(userId: string, stripeCustomerId: string, stripeSubscriptionId: string): Promise<User | undefined>;
+  setUserPaid(userId: string, isPaid: boolean): Promise<User | undefined>;
+  
+  getPaymentSettings(): Promise<any>;
+  updatePaymentSettings(paymentsEnabled: boolean, monthlyPrice: string, analysisLimit: number): Promise<any>;
   
   getAllCases(): Promise<Case[]>;
   getCaseByCaseId(caseId: string): Promise<Case | undefined>;
@@ -41,6 +46,47 @@ export class DbStorage implements IStorage {
       .where(eq(users.id, userId))
       .returning();
     return result[0];
+  }
+
+  async updateUserStripeInfo(userId: string, stripeCustomerId: string, stripeSubscriptionId: string): Promise<User | undefined> {
+    const result = await db
+      .update(users)
+      .set({ stripeCustomerId, stripeSubscriptionId, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return result[0];
+  }
+
+  async setUserPaid(userId: string, isPaid: boolean): Promise<User | undefined> {
+    const result = await db
+      .update(users)
+      .set({ isPaid: isPaid ? "true" : "false", updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .returning();
+    return result[0];
+  }
+
+  async getPaymentSettings(): Promise<any> {
+    const result = await db.select().from(paymentSettings).limit(1);
+    return result[0] || null;
+  }
+
+  async updatePaymentSettings(paymentsEnabled: boolean, monthlyPrice: string, analysisLimit: number): Promise<any> {
+    const existing = await this.getPaymentSettings();
+    if (existing) {
+      const result = await db
+        .update(paymentSettings)
+        .set({ paymentsEnabled: paymentsEnabled ? "true" : "false", monthlyPrice, analysisLimit, updatedAt: new Date() })
+        .where(eq(paymentSettings.id, existing.id))
+        .returning();
+      return result[0];
+    } else {
+      const result = await db
+        .insert(paymentSettings)
+        .values({ paymentsEnabled: paymentsEnabled ? "true" : "false", monthlyPrice, analysisLimit })
+        .returning();
+      return result[0];
+    }
   }
 
   async getAllCases(): Promise<Case[]> {

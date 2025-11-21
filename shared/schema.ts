@@ -22,12 +22,25 @@ export const users = pgTable("users", {
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   selectedPrinciples: text("selected_principles").array().notNull().default(sql`ARRAY[]::text[]`),
+  isAdmin: text("is_admin").default("false"),
+  isPaid: text("is_paid").default("false"),
+  stripeCustomerId: varchar("stripe_customer_id"),
+  stripeSubscriptionId: varchar("stripe_subscription_id"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+
+// Settings table for admin payment configuration
+export const paymentSettings = pgTable("payment_settings", {
+  id: serial("id").primaryKey(),
+  paymentsEnabled: text("payments_enabled").default("false"),
+  monthlyPrice: text("monthly_price").default("0"), // Stored as string to handle decimals
+  analysisLimit: serial("analysis_limit").default(0), // 0 = unlimited
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
 
 export const cases = pgTable("cases", {
   id: serial("id").primaryKey(),

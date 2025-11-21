@@ -4,7 +4,15 @@ import { storage } from "./storage";
 import { insertCaseSchema } from "@shared/schema";
 import { analyzeGovernanceText } from "./lib/analysis";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import Stripe from "stripe";
 import { z } from "zod";
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2023-10-16",
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
@@ -96,6 +104,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error analyzing text:", error);
       res.status(500).json({ error: "Failed to analyze text" });
+    }
+  });
+
+  // Payment Settings endpoints
+  app.get("/api/payment-settings", async (req, res) => {
+    try {
+      const settings = await storage.getPaymentSettings();
+      res.json(settings || { paymentsEnabled: "false", monthlyPrice: "0", analysisLimit: 0 });
+    } catch (error) {
+      console.error("Error fetching payment settings:", error);
+      res.status(500).json({ error: "Failed to fetch payment settings" });
+    }
+  });
+
+  app.post("/api/payment-settings", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (user?.isAdmin !== "true") {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      const { paymentsEnabled, monthlyPrice, analysisLimit } = z.object({
+        paymentsEnabled: z.boolean(),
+        monthlyPrice: z.string(),
+        analysisLimit: z.number(),
+      }).parse(req.body);
+      const settings = await storage.updatePaymentSettings(paymentsEnabled, monthlyPrice, analysisLimit);
+      res.json(settings);
+    } catch (error) {
+      console.error("Error updating payment settings:", error);
+      res.status(500).json({ error: "Failed to update payment settings" });
+    }
+  });
+
+  // Stripe subscription endpoint
+  app.post('/api/create-subscription', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      const settings = await storage.getPaymentSettings();
+      if (!settings?.paymentsEnabled || settings.paymentsEnabled === "false") {
+        return res.status(400).json({ error: "Payments are not enabled" });
+      }
+
+      let stripeCustomerId = user.stripeCustomerId;
+      if (!stripeCustomerId) {
+        const customer = await stripe.customers.create({
+          email: user.email,
+          name: user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.email,
+        });
+        stripeCustomerId = customer.id;
+      }
+
+      if (user.stripeSubscriptionId) {
+        const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
+        res.json({
+          subscriptionId: subscription.id,
+          clientSecret: (subscription.latest_invoice as any)?.payment_intent?.client_secret,
+        });
+        return;
+      }
+
+      // Get or create a price for the monthly subscription
+      const priceAmount = Math.round(parseFloat(settings.monthlyPrice) * 100);
+      
+      const subscription = await stripe.subscriptions.create({
+        customer: stripeCustomerId,
+        items: [{
+          price_data: {
+            currency: 'usd',
+            product_data: {
+              name: 'Sentinel - Monthly Subscription',
+            },
+            unit_amount: priceAmount,
+            recurring: {
+              interval: 'month',
+            },
+          },
+        }],
+        payment_behavior: 'default_incomplete',
+        expand: ['latest_invoice.payment_intent'],
+      });
+
+      await storage.updateUserStripeInfo(userId, stripeCustomerId, subscription.id);
+      await storage.setUserPaid(userId, true);
+
+      res.json({
+        subscriptionId: subscription.id,
+        clientSecret: (subscription.latest_invoice as any)?.payment_intent?.client_secret,
+      });
+    } catch (error: any) {
+      console.error("Error creating subscription:", error);
+      res.status(400).json({ error: error.message });
     }
   });
 

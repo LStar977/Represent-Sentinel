@@ -14,6 +14,8 @@ import Cases from "@/pages/Cases";
 import CaseDetail from "@/pages/CaseDetail";
 import Settings from "@/pages/Settings";
 import MyPrinciples from "@/pages/MyPrinciples";
+import Subscribe from "@/pages/Subscribe";
+import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -47,6 +49,8 @@ function Router() {
         <Route path="/principles" component={Principles} />
         <Route path="/principles/:id" component={PrincipleDetail} />
         <Route path="/my-principles" component={MyPrinciples} />
+        <Route path="/subscribe" component={Subscribe} />
+        <Route path="/admin" component={Admin} />
         <Route path="/cases" component={Cases} />
         <Route path="/cases/:id" component={CaseDetail} />
         <Route path="/settings" component={Settings} />
