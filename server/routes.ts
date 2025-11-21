@@ -292,6 +292,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Verify subscription status with Stripe
+  app.post('/api/verify-subscription', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      // Check if user has a Stripe subscription or customer
+      if (user.stripeCustomerId) {
+        const customer = await stripe.customers.retrieve(user.stripeCustomerId);
+        const subscriptions = await stripe.subscriptions.list({
+          customer: user.stripeCustomerId,
+          limit: 1,
+        });
+
+        // If customer has an active subscription, mark them as paid
+        if (subscriptions.data.length > 0 && subscriptions.data[0].status === 'active') {
+          await storage.setUserPaid(userId, true);
+          return res.json({ 
+            isPaid: true, 
+            message: "Subscription verified and status updated",
+            subscription: subscriptions.data[0].id 
+          });
+        }
+      }
+
+      res.json({ 
+        isPaid: user.isPaid === 'true', 
+        message: "No active subscription found" 
+      });
+    } catch (error: any) {
+      console.error("Error verifying subscription:", error);
+      res.status(500).json({ error: "Failed to verify subscription" });
+    }
+  });
+
   // Stripe subscription endpoint
   app.post('/api/create-subscription', isAuthenticated, async (req: any, res) => {
     try {
