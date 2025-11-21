@@ -34,6 +34,10 @@ export default function SettingsPage() {
   useEffect(() => {
     const fetchSubscriptionInfo = async () => {
       try {
+        // First verify subscription status with Stripe
+        await fetch('/api/verify-subscription', { method: 'POST' });
+        
+        // Then fetch the updated subscription info
         const response = await fetch('/api/subscription-info');
         if (response.ok) {
           setSubscriptionInfo(await response.json());
