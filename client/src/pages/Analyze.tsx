@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSentinel } from '@/lib/store';
 import { useLocation } from 'wouter';
 import { ChevronRight, Loader2 } from 'lucide-react';
@@ -10,20 +10,46 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import logo from '@/assets/logo.png';
+import { useAuth } from '@/hooks/useAuth';
+import { PaymentModal } from '@/components/PaymentModal';
 
 const ISSUE_TYPES: IssueType[] = ['Law', 'Policy', 'Regulation', 'Executive Order', 'Budget Decision', 'Other'];
 
 export default function Analyze() {
   const { runAnalysis, isLoading, setDraftAnalysis } = useSentinel();
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
   
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [issueType, setIssueType] = useState<IssueType>('Law');
   const [tags, setTags] = useState('');
+  const [paymentRequired, setPaymentRequired] = useState(false);
+  const [paymentSettings, setPaymentSettings] = useState<any>(null);
+
+  useEffect(() => {
+    const fetchPaymentSettings = async () => {
+      try {
+        const response = await fetch('/api/payment-settings');
+        if (response.ok) {
+          const settings = await response.json();
+          setPaymentSettings(settings);
+        }
+      } catch (error) {
+        console.error('Error fetching payment settings:', error);
+      }
+    };
+    fetchPaymentSettings();
+  }, []);
 
   const handleAnalyze = async () => {
     if (!title.trim() || !text.trim()) return;
+
+    // Check if payment is required
+    if (paymentSettings?.paymentsEnabled === 'true' && user?.isPaid !== 'true') {
+      setPaymentRequired(true);
+      return;
+    }
     
     setDraftAnalysis({ title, text, issueType, tags });
     
@@ -119,6 +145,16 @@ export default function Analyze() {
       
       {/* Decorative filler for scroll feel */}
       <div className="h-10" />
+
+      {/* Payment Modal */}
+      <PaymentModal
+        open={paymentRequired}
+        onClose={() => setPaymentRequired(false)}
+        monthlyPrice={paymentSettings?.monthlyPrice || '0'}
+        analysisLimit={paymentSettings?.analysisLimit?.toString() || '0'}
+        oneTimePrice={paymentSettings?.oneTimePrice || '0'}
+        oneTimeAnalysisCount={paymentSettings?.oneTimeAnalysisCount?.toString() || '100'}
+      />
     </div>
   );
 }

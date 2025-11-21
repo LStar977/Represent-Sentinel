@@ -164,6 +164,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // One-time payment checkout endpoint
+  app.post('/api/create-one-time-checkout', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      const settings = await storage.getPaymentSettings();
+      if (!settings?.paymentsEnabled || settings.paymentsEnabled === "false") {
+        return res.status(400).json({ error: "Payments are not enabled" });
+      }
+
+      let stripeCustomerId = user.stripeCustomerId;
+      if (!stripeCustomerId) {
+        const customer = await stripe.customers.create({
+          email: user.email,
+          name: user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.email,
+        });
+        stripeCustomerId = customer.id;
+        await storage.updateUserStripeInfo(userId, stripeCustomerId, user.stripeSubscriptionId || '');
+      }
+
+      const amount = Math.round(parseFloat(settings.oneTimePrice) * 100);
+      const session = await stripe.checkout.sessions.create({
+        customer: stripeCustomerId,
+        payment_method_types: ['card'],
+        mode: 'payment',
+        line_items: [{
+          price_data: {
+            currency: 'usd',
+            product_data: {
+              name: `Sentinel - ${settings.oneTimeAnalysisCount} Analyses`,
+              description: `One-time purchase for ${settings.oneTimeAnalysisCount} governance text analyses`,
+            },
+            unit_amount: amount,
+          },
+          quantity: 1,
+        }],
+        success_url: `${req.get('origin')}/`,
+        cancel_url: `${req.get('origin')}/`,
+      });
+
+      await storage.setUserPaid(userId, true);
+      res.json({ sessionId: session.id });
+    } catch (error: any) {
+      console.error("Error creating one-time checkout:", error);
+      res.status(400).json({ error: error.message });
+    }
+  });
+
   // Stripe subscription endpoint
   app.post('/api/create-subscription', isAuthenticated, async (req: any, res) => {
     try {
