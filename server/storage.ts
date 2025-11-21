@@ -85,6 +85,16 @@ export class DbStorage implements IStorage {
     return result[0];
   }
 
+  async getAllUsers(): Promise<User[]> {
+    const result = await db.select().from(users).orderBy(users.createdAt);
+    return result;
+  }
+
+  async getCasesCount(): Promise<number> {
+    const result = await db.select({ count: cases.id }).from(cases);
+    return result.length;
+  }
+
   async getPaymentSettings(): Promise<any> {
     const result = await db.select().from(paymentSettings).limit(1);
     return result[0] || null;

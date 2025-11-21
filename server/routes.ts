@@ -292,6 +292,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Analytics endpoint (admin only)
+  app.get('/api/analytics', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user || user.isAdmin !== "true") {
+        return res.status(403).json({ error: "Unauthorized - Admin access required" });
+      }
+
+      const allUsers = await storage.getAllUsers();
+      const casesCount = await storage.getCasesCount();
+      
+      res.json({
+        totalUsers: allUsers.length,
+        totalAnalyzed: casesCount,
+        users: allUsers.map(u => ({
+          email: u.email,
+          name: u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.email,
+          isPaid: u.isPaid === 'true',
+          isAdmin: u.isAdmin === 'true',
+          createdAt: u.createdAt,
+        })),
+      });
+    } catch (error: any) {
+      console.error("Error fetching analytics:", error);
+      res.status(500).json({ error: "Failed to fetch analytics" });
+    }
+  });
+
   // Verify subscription status with Stripe
   app.post('/api/verify-subscription', isAuthenticated, async (req: any, res) => {
     try {
