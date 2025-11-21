@@ -51,12 +51,57 @@ export default function Admin() {
     }
   }, [user, toast]);
 
-  if (!user || user.isAdmin !== 'true') {
+  const handleClaimAdmin = async () => {
+    try {
+      const response = await fetch('/api/claim-admin', { method: 'POST' });
+      if (response.ok) {
+        toast({
+          title: 'Success',
+          description: 'You are now an admin! Refresh the page to see the admin features.',
+        });
+        window.location.reload();
+      } else {
+        const error = await response.json();
+        toast({
+          title: 'Error',
+          description: error.message || 'Failed to claim admin status',
+          variant: 'destructive',
+        });
+      }
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to claim admin status',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  if (!user) {
     return (
       <div className="flex items-center justify-center h-screen text-center space-y-4">
         <div>
-          <h2 className="text-2xl font-bold">Access Denied</h2>
-          <p className="text-muted-foreground">You don't have permission to access this page</p>
+          <h2 className="text-2xl font-bold">Loading...</h2>
+        </div>
+      </div>
+    );
+  }
+
+  if (user.isAdmin !== 'true') {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center space-y-6 max-w-md">
+          <div>
+            <h2 className="text-3xl font-bold mb-2">Admin Panel</h2>
+            <p className="text-muted-foreground">No admin account exists yet. Claim admin status to manage payments and view analytics.</p>
+          </div>
+          <Button 
+            onClick={handleClaimAdmin}
+            className="w-full"
+            data-testid="button-claim-admin"
+          >
+            Claim Admin Status
+          </Button>
         </div>
       </div>
     );
