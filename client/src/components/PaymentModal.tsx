@@ -47,9 +47,9 @@ export function PaymentModal({
         method: 'POST',
       });
       if (!response.ok) throw new Error('Failed to create checkout');
-      const { sessionId } = await response.json();
+      const { url } = await response.json();
       // Redirect to Stripe checkout
-      window.location.href = `https://checkout.stripe.com/pay/${sessionId}`;
+      window.location.href = url;
     } catch (error: any) {
       toast({
         title: 'Error',
