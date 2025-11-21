@@ -26,7 +26,10 @@ export default function SettingsPage() {
   const { toast } = useToast();
   const [subscriptionInfo, setSubscriptionInfo] = useState<SubscriptionInfo | null>(null);
   const [localWeights, setLocalWeights] = useState<Record<string, number>>(settings.categoryWeights || {});
-  const [isSaved, setIsSaved] = useState(false);
+  const [localOrgName, setLocalOrgName] = useState<string>(settings.organizationName || '');
+  const [localJurisdiction, setLocalJurisdiction] = useState<string>(settings.defaultJurisdiction || 'United States');
+  const [weightsSaved, setWeightsSaved] = useState(false);
+  const [profileSaved, setProfileSaved] = useState(false);
 
   useEffect(() => {
     const fetchSubscriptionInfo = async () => {
@@ -42,21 +45,38 @@ export default function SettingsPage() {
     fetchSubscriptionInfo();
   }, []);
 
-  // Initialize organization name with user email on mount
+  // Initialize organization name with user email on first load
   useEffect(() => {
-    if (user && user.email && !settings.organizationName) {
-      updateSettings({ organizationName: user.email });
+    if (user && user.email) {
+      // Only set to email if it's still the default
+      if (localOrgName === 'Represent Labs' || !localOrgName) {
+        setLocalOrgName(user.email);
+        updateSettings({ organizationName: user.email });
+      }
     }
-  }, [user]);
+  }, [user, localOrgName]);
 
-  const handleSaveSettings = () => {
+  const handleSaveWeights = () => {
     updateSettings({ categoryWeights: localWeights });
-    setIsSaved(true);
+    setWeightsSaved(true);
     toast({
-      title: "Settings Saved",
-      description: "Your settings have been updated successfully.",
+      title: "Engine Weights Saved",
+      description: "Your analysis weights have been updated.",
     });
-    setTimeout(() => setIsSaved(false), 2000);
+    setTimeout(() => setWeightsSaved(false), 2000);
+  };
+
+  const handleSaveProfile = () => {
+    updateSettings({ 
+      organizationName: localOrgName,
+      defaultJurisdiction: localJurisdiction,
+    });
+    setProfileSaved(true);
+    toast({
+      title: "Profile Settings Saved",
+      description: "Your profile has been updated successfully.",
+    });
+    setTimeout(() => setProfileSaved(false), 2000);
   };
 
   // Display a subset of categories for the mock settings to avoid clutter
@@ -108,8 +128,8 @@ export default function SettingsPage() {
             <div className="space-y-2">
               <Label>Organization Name</Label>
               <Input 
-                value={settings.organizationName}
-                onChange={(e) => updateSettings({ organizationName: e.target.value })}
+                value={localOrgName}
+                onChange={(e) => setLocalOrgName(e.target.value)}
                 className="bg-card border-white/10"
                 data-testid="input-organization"
               />
@@ -117,8 +137,8 @@ export default function SettingsPage() {
             <div className="space-y-2">
               <Label>Default Jurisdiction</Label>
               <Select 
-                value={settings.defaultJurisdiction} 
-                onValueChange={(val) => updateSettings({ defaultJurisdiction: val })}
+                value={localJurisdiction} 
+                onValueChange={(val) => setLocalJurisdiction(val)}
               >
                 <SelectTrigger className="bg-card border-white/10" data-testid="select-jurisdiction">
                   <SelectValue />
@@ -132,6 +152,20 @@ export default function SettingsPage() {
               </Select>
             </div>
           </div>
+          <Button 
+            onClick={handleSaveProfile}
+            className="w-full mt-4"
+            data-testid="button-save-profile"
+          >
+            {profileSaved ? (
+              <span className="flex items-center gap-2">
+                <Check className="w-4 h-4" />
+                Saved
+              </span>
+            ) : (
+              'Save Profile Settings'
+            )}
+          </Button>
         </section>
 
         {/* Weights */}
@@ -161,11 +195,11 @@ export default function SettingsPage() {
               * Weights adjust the sensitivity of the analysis engine.
             </p>
             <Button 
-              onClick={handleSaveSettings}
+              onClick={handleSaveWeights}
               className="w-full mt-4"
               data-testid="button-save-weights"
             >
-              {isSaved ? (
+              {weightsSaved ? (
                 <span className="flex items-center gap-2">
                   <Check className="w-4 h-4" />
                   Saved

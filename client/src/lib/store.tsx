@@ -48,13 +48,31 @@ export function SentinelProvider({ children }: { children: ReactNode }) {
     return acc;
   }, {} as Record<string, number>);
 
-  const [settings, setSettings] = useState<AppSettings>({
-    organizationName: 'Represent Labs',
-    defaultJurisdiction: 'United States',
-    showDetailedBreakdown: true,
-    showSimplifiedVerdicts: false,
-    categoryWeights: defaultWeights,
-  });
+  // Load settings from localStorage or use defaults
+  const loadSettingsFromStorage = (): AppSettings => {
+    try {
+      const stored = localStorage.getItem('sentinel_settings');
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch (error) {
+      console.error('Failed to load settings from localStorage:', error);
+    }
+    return {
+      organizationName: 'Represent Labs',
+      defaultJurisdiction: 'United States',
+      showDetailedBreakdown: true,
+      showSimplifiedVerdicts: false,
+      categoryWeights: defaultWeights,
+    };
+  };
+
+  const [settings, setSettings] = useState<AppSettings>(loadSettingsFromStorage());
+
+  // Save settings to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem('sentinel_settings', JSON.stringify(settings));
+  }, [settings]);
 
   const refreshCases = async () => {
     try {
