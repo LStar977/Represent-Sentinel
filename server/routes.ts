@@ -10,9 +10,7 @@ import { z } from "zod";
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2024-04-10",
-});
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 // Helper to get raw body for webhook signature verification
 export function getRawBody(req: Request): string {
@@ -461,7 +459,7 @@ async function handleStripeWebhookEvent(event: Stripe.Event) {
 
       case 'invoice.payment_succeeded': {
         const invoice = event.data.object as Stripe.Invoice;
-        if (invoice.subscription_id && invoice.metadata?.userId) {
+        if (invoice.subscription && invoice.metadata?.userId) {
           await storage.setUserPaid(invoice.metadata.userId, true);
           console.log(`User ${invoice.metadata.userId} payment succeeded`);
         }
