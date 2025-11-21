@@ -143,12 +143,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (user?.isAdmin !== "true") {
         return res.status(403).json({ error: "Unauthorized" });
       }
-      const { paymentsEnabled, monthlyPrice, analysisLimit } = z.object({
+      const { paymentsEnabled, monthlyPrice, analysisLimit, oneTimePrice, oneTimeAnalysisCount } = z.object({
         paymentsEnabled: z.boolean(),
         monthlyPrice: z.string(),
         analysisLimit: z.number(),
+        oneTimePrice: z.string().optional(),
+        oneTimeAnalysisCount: z.number().optional(),
       }).parse(req.body);
-      const settings = await storage.updatePaymentSettings(paymentsEnabled, monthlyPrice, analysisLimit);
+      const settings = await storage.updatePaymentSettings(
+        paymentsEnabled, 
+        monthlyPrice, 
+        analysisLimit, 
+        oneTimePrice, 
+        oneTimeAnalysisCount
+      );
       res.json(settings);
     } catch (error) {
       console.error("Error updating payment settings:", error);
