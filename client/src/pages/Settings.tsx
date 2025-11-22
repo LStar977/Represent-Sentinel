@@ -3,9 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
-import { Settings as SettingsIcon, User, Globe, CreditCard, Check } from 'lucide-react';
-import { MOCK_CATEGORIES } from '@/lib/data';
+import { User, Globe, CreditCard, Check } from 'lucide-react';
 import logo from '@/assets/logo.png';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -25,10 +23,8 @@ export default function SettingsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [subscriptionInfo, setSubscriptionInfo] = useState<SubscriptionInfo | null>(null);
-  const [localWeights, setLocalWeights] = useState<Record<string, number>>(settings.categoryWeights || {});
   const [localOrgName, setLocalOrgName] = useState<string>(settings.organizationName || '');
   const [localJurisdiction, setLocalJurisdiction] = useState<string>(settings.defaultJurisdiction || 'United States');
-  const [weightsSaved, setWeightsSaved] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
 
   useEffect(() => {
@@ -59,16 +55,6 @@ export default function SettingsPage() {
       }
     }
   }, [user, localOrgName]);
-
-  const handleSaveWeights = () => {
-    updateSettings({ categoryWeights: localWeights });
-    setWeightsSaved(true);
-    toast({
-      title: "Engine Weights Saved",
-      description: "Your analysis weights have been updated.",
-    });
-    setTimeout(() => setWeightsSaved(false), 2000);
-  };
 
   const handleSaveProfile = () => {
     updateSettings({ 
@@ -104,9 +90,6 @@ export default function SettingsPage() {
       });
     }
   };
-
-  // Display a subset of categories for the mock settings to avoid clutter
-  const categoriesToDisplay = MOCK_CATEGORIES.slice(0, 5);
 
   return (
     <div className="animate-in fade-in duration-500 pb-10">
@@ -202,49 +185,6 @@ export default function SettingsPage() {
               'Save Profile Settings'
             )}
           </Button>
-        </section>
-
-        {/* Weights */}
-        <section className="space-y-4">
-          <div className="flex items-center gap-2 text-primary mb-2">
-            <SettingsIcon className="w-4 h-4" />
-            <h3 className="text-xs font-bold uppercase tracking-wider">Engine Weights</h3>
-          </div>
-          <div className="p-4 bg-card/50 rounded-xl border border-white/5 space-y-6">
-            {categoriesToDisplay.map((label) => (
-              <div key={label} className="space-y-2">
-                <div className="flex justify-between text-xs text-muted-foreground">
-                  <span className="truncate max-w-[200px]">{label}</span>
-                  <span className="font-mono text-primary">{((localWeights[label] || 0.9) * 100).toFixed(0)}%</span>
-                </div>
-                <Slider 
-                  value={[(localWeights[label] || 0.9) * 100]} 
-                  max={100} 
-                  step={1} 
-                  className="py-1"
-                  onValueChange={(val) => setLocalWeights(prev => ({ ...prev, [label]: val[0] / 100 }))}
-                  data-testid={`slider-weight-${label}`}
-                />
-              </div>
-            ))}
-            <p className="text-[10px] text-muted-foreground/50 italic pt-2">
-              * Weights adjust the sensitivity of the analysis engine.
-            </p>
-            <Button 
-              onClick={handleSaveWeights}
-              className="w-full mt-4"
-              data-testid="button-save-weights"
-            >
-              {weightsSaved ? (
-                <span className="flex items-center gap-2">
-                  <Check className="w-4 h-4" />
-                  Saved
-                </span>
-              ) : (
-                'Save Engine Weights'
-              )}
-            </Button>
-          </div>
         </section>
 
         {/* Preferences */}
