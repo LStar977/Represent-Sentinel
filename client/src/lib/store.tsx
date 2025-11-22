@@ -81,11 +81,6 @@ export function SentinelProvider({ children }: { children: ReactNode }) {
       setCases(summaries);
     } catch (error) {
       console.error('Failed to fetch cases:', error);
-      toast({
-        title: "Error",
-        description: "Failed to load saved cases.",
-        variant: "destructive",
-      });
     }
   };
 
